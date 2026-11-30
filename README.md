@@ -25,6 +25,7 @@ DemoStackKit is an open-source toolkit for quickly spinning up industry-specific
   - [Start a Demo](#start-a-demo)
   - [CLI Reference](#cli-reference)
   - [Switching ERPNext Versions](#switching-erpnext-versions)
+  - [Running a Pinned Patch Version (e.g. v16.61.0)](#running-a-pinned-patch-version-eg-v16610)
   - [Using Different Currencies per Industry](#using-different-currencies-per-industry)
   - [Full Wipe (purge)](#full-wipe-purge)
   - [Installing Extra Apps](#installing-extra-apps)
@@ -179,6 +180,26 @@ demostackkit up garment
 ```
 
 The active version is stored in `infra/.env` as `ERPNEXT_VERSION`. Docker Compose uses this to pull the correct `frappe/erpnext` image tag automatically on the next `up`.
+
+### Running a Pinned Patch Version (e.g. v16.61.0)
+
+`demostackkit use` also accepts a full patch tag (`vMAJOR.MINOR.PATCH`), not just `v15`/`v16`, so you can pin to the exact `frappe/erpnext` image tag instead of whatever `v16` currently resolves to:
+
+```bash
+demostackkit use v16.61.0
+demostackkit purge --yes    # clear old site data when crossing a major/minor bump
+demostackkit up evmfg
+```
+
+A version outside the tested set (`v14`, `v15`, `v16`) prints a warning but proceeds — patch tags like `v16.61.0` are expected to hit this warning.
+
+**MariaDB TLS note:** `frappe/erpnext` images from `v16.61` onward ship MariaDB client 11.8+, which enables TLS by default (MDEV-27105). This repo's MariaDB container (`mariadb:10.6`) has no TLS configured, so without a fix `bench new-site` and SQL restores fail with:
+
+```
+ERROR 2026 (HY000): TLS/SSL error: SSL is required, but the server does not support it
+```
+
+This is already handled for you: `infra/frappe-my.cnf` sets `skip-ssl = true` and is mounted into every bench container at `/home/frappe/.my.cnf` via `infra/docker-compose.yml`, so every `mariadb`/`mysql` CLI call (including the ones `bench` makes internally) picks it up automatically. No action needed beyond `demostackkit up`.
 
 ### Using Different Currencies per Industry
 

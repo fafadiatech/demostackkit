@@ -15,7 +15,9 @@ SUPPORTED_VERSIONS = {"v14", "v15", "v16"}
 
 
 def use(
-    version: Annotated[str, typer.Argument(help="ERPNext version to activate, e.g. v15 or v16")],
+    version: Annotated[
+        str, typer.Argument(help="ERPNext version to activate, e.g. v15, v16, or v16.61.0")
+    ],
 ) -> None:
     """Switch the active ERPNext version in infra/.env.
 
@@ -31,8 +33,10 @@ def use(
     from demostackkit.core.discovery import get_industries_root
 
     version = version.strip().lower()
-    if not re.fullmatch(r"v\d+", version):
-        console.print(f"[red]Invalid version '{version}'. Expected format: v15, v16, ...[/red]")
+    if not re.fullmatch(r"v\d+(\.\d+){0,2}", version):
+        console.print(
+            f"[red]Invalid version '{version}'. Expected format: v15, v16, v16.61.0, ...[/red]"
+        )
         raise typer.Exit(code=1)
 
     if version not in SUPPORTED_VERSIONS:

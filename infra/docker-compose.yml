@@ -50,6 +50,9 @@ x-erpnext-volumes: &erpnext-volumes
   # env/ too, only backend (where get-app actually ran) can import the app;
   # every other container still raises ModuleNotFoundError.
   - env:/home/frappe/frappe-bench/env
+  # MariaDB client 11.8+ (frappe/erpnext >= v16.61) requires TLS by default;
+  # our mariadb:10.6 has none. skip-ssl keeps bench new-site / SQL restore working.
+  - ./frappe-my.cnf:/home/frappe/.my.cnf:ro
 
 x-erpnext-depends: &erpnext-depends
   depends_on:

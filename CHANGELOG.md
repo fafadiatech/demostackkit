@@ -4,6 +4,15 @@ All notable changes to DemoStackKit, grouped by week. Most recent week first.
 
 ---
 
+## Week of 2026-11-24 → 2026-11-30
+
+### Added
+
+- **Support for Frappe/ERPNext v16.61.0** (ref #73) — `demostackkit use` now accepts a dotted patch version (e.g. `v16.61.0`) in addition to a bare major (`v15`, `v16`), so `infra/.env`'s `ERPNEXT_VERSION` can pin an exact `frappe/erpnext` image tag. Any version outside the tested bare-major set prints a warning but is not blocked, since ERPNext's v15/v16 compatibility branches throughout the seeders key off `frappe.__version__` at runtime rather than the image tag string. Validated end-to-end against `frappe/erpnext:v16.61.0` with the Electrical industry.
+- **MariaDB client TLS vs compose DB** — `frappe/erpnext` images from ~v16.61 ship MariaDB client 11.8+, which requires TLS by default against our non-TLS `mariadb:10.6`. Mount `infra/frappe-my.cnf` (`skip-ssl`) into bench containers so `bench new-site` / SQL restore succeed.
+- **Warehouse parent must be a group** — ERPNext v16.61+ rejects ledger warehouses as parents (erpnext#61565). Industry seeders that nested Dispatch Area under Finished Goods Store now parent under All Warehouses instead (FG Store remains a stock ledger).
+- **Asset Maintenance team membership** — `validate_assignee` requires every task `assign_to` user on the Asset Maintenance Team; the shared seeder now builds the team from the same employee logins used as assignees.
+
 ## Week of 2026-09-07 → 2026-09-13
 
 ### Fixed

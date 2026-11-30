@@ -1,0 +1,11 @@
+# MariaDB client defaults for demostackkit bench containers.
+#
+# frappe/erpnext images from ~v16.61 ship MariaDB client 11.8+, which enables
+# TLS by default (MDEV-27105). Our compose MariaDB (mariadb:10.6) has no TLS,
+# so `bench new-site` / SQL restores fail with:
+#   ERROR 2026 (HY000): TLS/SSL error: SSL is required, but the server does not support it
+#
+# Every `mariadb`/`mysql` CLI call (including those bench makes) reads this
+# file when mounted at /home/frappe/.my.cnf.
+[client]
+skip-ssl = true

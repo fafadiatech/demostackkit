@@ -15,8 +15,10 @@ Allocated To" because its docname and email differ, so tasks are assigned to
 a seeded employee login instead. No-ops if the industry seeded no employee
 logins either.
 
-The Asset Maintenance Team's own member field is a plain Link (never touches
-the assignment path above), so it can safely be Administrator.
+``validate_assignee`` (tightened in recent ERPNext v16 patches) also requires
+every ``assign_to`` user to appear on the Asset Maintenance Team's member
+table, so the team is built from the same employee logins used as assignees
+rather than a lone Administrator row.
 
 Getting one Completed log in the past and one Planned log in the future
 means working with ERPNext's own state machine rather than hand-inserting
@@ -58,12 +60,15 @@ class AssetMaintenanceSeeder(BaseMasterSeeder):
         past_due = today - timedelta(days=45)
         rng = self.ctx.random
 
+        assets = [
+            {"asset_name": name, "assign_to": rng.choice(directory)["user"]} for name in asset_names
+        ]
+        # Every assign_to must be on the Asset Maintenance Team (validate_assignee).
+        team_members = sorted({entry["assign_to"] for entry in assets})
         payload = {
             "company": company,
-            "assets": [
-                {"asset_name": name, "assign_to": rng.choice(directory)["user"]}
-                for name in asset_names
-            ],
+            "assets": assets,
+            "team_members": team_members,
             "past_due": past_due.isoformat(),
             "completion_date": (today - timedelta(days=42)).isoformat(),
         }
@@ -80,17 +85,33 @@ if not frappe.db.exists('DocType', 'Asset Maintenance'):
     raise SystemExit(0)
 
 team_name = f'Maintenance Team - {{company}}'
+member_rows = [
+    {{'team_member': user, 'maintenance_role': 'System Manager'}}
+    for user in payload['team_members']
+]
 if not frappe.db.exists('Asset Maintenance Team', team_name):
     frappe.get_doc({{
         'doctype': 'Asset Maintenance Team',
         'maintenance_team_name': team_name,
         'company': company,
-        'maintenance_team_members': [{{
-            'team_member': 'Administrator',
-            'maintenance_role': 'System Manager',
-        }}],
+        'maintenance_team_members': member_rows,
     }}).insert(ignore_permissions=True)
     frappe.db.commit()
+else:
+    # Partial re-seed: add any assignees missing from an earlier team.
+    team = frappe.get_doc('Asset Maintenance Team', team_name)
+    existing = {{row.team_member for row in team.maintenance_team_members}}
+    dirty = False
+    for user in payload['team_members']:
+        if user not in existing:
+            team.append('maintenance_team_members', {{
+                'team_member': user,
+                'maintenance_role': 'System Manager',
+            }})
+            dirty = True
+    if dirty:
+        team.save(ignore_permissions=True)
+        frappe.db.commit()
 
 created = skipped = errors = 0
 for entry in payload['assets']:

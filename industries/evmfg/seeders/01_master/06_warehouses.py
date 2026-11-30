@@ -36,7 +36,10 @@ class WarehouseSeeder(BaseMasterSeeder):
             {"warehouse_name": "Quality Hold", "parent_warehouse": f"All Warehouses - {abbr}"},
             {
                 "warehouse_name": "Dispatch Area",
-                "parent_warehouse": f"Finished Goods Store - {abbr}",
+                # Must parent under a group warehouse (All Warehouses). ERPNext
+                # v16.61+ rejects non-group parents (erpnext#61565 / #60201);
+                # Finished Goods Store is a stock ledger so it cannot be a group.
+                "parent_warehouse": f"All Warehouses - {abbr}",
             },
         ]
         wh_json = json.dumps(warehouses)

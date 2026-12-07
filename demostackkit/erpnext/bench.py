@@ -171,6 +171,20 @@ print('1' if frappe.db.exists('{doctype}', '{name}') else '0')
         )
         return result.strip() == "yes"
 
+    def app_branch(self, app_name: str) -> str | None:
+        """Return the current git branch name of an app in the bench, or None."""
+        output = self._docker_exec(
+            [
+                "bash",
+                "-c",
+                f"git -C {self.bench_path}/apps/{app_name} rev-parse --abbrev-ref HEAD 2>/dev/null || true",
+            ]
+        )
+        branch = output.strip()
+        if not branch or branch == "HEAD":
+            return None
+        return branch
+
     def apps_txt_entries(self) -> list[str]:
         """Return the app names listed in sites/apps.txt (the bench-wide registry).
 

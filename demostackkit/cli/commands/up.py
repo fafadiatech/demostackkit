@@ -77,7 +77,7 @@ def up(
         bench = BenchClient(container="demostackkit-backend-1", site=config.site.name)
         frontend_bench = BenchClient(container="demostackkit-frontend-1", site=config.site.name)
         apps_pruned = _reconcile_apps_txt(config, bench)
-        apps_fetched = _fetch_extra_apps(config, bench)
+        apps_fetched = _fetch_extra_apps(config, bench, active_version=active_version)
         site_created = _create_site_if_needed(config, repo_root)
         _ensure_print_host_name(bench)
         _sync_extra_app_assets(
@@ -205,24 +205,61 @@ def _sync_extra_app_assets(
     return False
 
 
-def _fetch_extra_apps(config: object, bench: object) -> bool:
+def _resolve_extra_app_entry(entry: object, active_version: str) -> object:
+    """Adjust an extra_app entry's branch to match the active ERPNext major version.
+
+    Industries pin ``hrms`` to ``branch: version-15`` in ``industry.yaml``, which
+    fails to install on ERPNext v16 sites. When ``ERPNEXT_VERSION`` targets a
+    different major version (e.g. ``v16`` or ``v16.61.0``), map ``version-<N>``
+    to ``version-<major>``.
+    """
+    import re
+
+    from demostackkit.core.config import AppEntry
+
+    assert isinstance(entry, AppEntry)
+    if entry.name == "hrms" and entry.source == "frappe" and entry.branch:
+        major_match = re.match(r"^v(\d+)", active_version.strip().lower())
+        if major_match and re.fullmatch(r"version-\d+", entry.branch):
+            target_branch = f"version-{major_match.group(1)}"
+            if target_branch != entry.branch:
+                return entry.model_copy(update={"branch": target_branch})
+    return entry
+
+
+def _fetch_extra_apps(config: object, bench: object, *, active_version: str = "v15") -> bool:
     """Fetch all extra_apps into the bench via bench get-app (before site creation).
 
     Returns True if any app was newly fetched.
     """
-    from demostackkit.core.config import IndustryConfig
+    from demostackkit.core.config import AppEntry, IndustryConfig
     from demostackkit.erpnext.bench import BenchClient
 
     assert isinstance(config, IndustryConfig)
     assert isinstance(bench, BenchClient)
     fetched = False
-    for entry in config.extra_apps:
+    for raw_entry in config.extra_apps:
+        entry = _resolve_extra_app_entry(raw_entry, active_version)
+        assert isinstance(entry, AppEntry)
         if bench.app_exists_in_bench(entry.name):
-            console.print(f"[dim]App '{entry.name}' already in bench, skipping get-app.[/dim]")
-            continue
-        console.print(
-            f"[bold cyan]Fetching app '{entry.name}' (source={entry.source})...[/bold cyan]"
-        )
+            current_branch = bench.app_branch(entry.name) if entry.branch else None
+            if (
+                entry.branch
+                and entry.source != "local"
+                and current_branch
+                and current_branch != entry.branch
+            ):
+                console.print(
+                    f"[yellow]App '{entry.name}' is on branch '{current_branch}', "
+                    f"re-fetching '{entry.branch}' for ERPNext {active_version}...[/yellow]"
+                )
+            else:
+                console.print(f"[dim]App '{entry.name}' already in bench, skipping get-app.[/dim]")
+                continue
+        else:
+            console.print(
+                f"[bold cyan]Fetching app '{entry.name}' (source={entry.source})...[/bold cyan]"
+            )
         bench.get_app(entry)
         console.print(f"[green]App '{entry.name}' fetched.[/green]")
         fetched = True
@@ -306,7 +343,7 @@ def _create_site_if_needed(config: object, repo_root: Path) -> bool:
         capture_output=True,
         text=True,
     )
-    if setup_check.returncode == 0 and "ready" in setup_check.stdout:
+    if setup_check.returncode == 0 and "ready" in setup_check.stdout.split():
         console.print(f"[dim]Site {site} already fully set up, skipping creation.[/dim]")
         return False
 

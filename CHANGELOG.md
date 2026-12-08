@@ -4,6 +4,26 @@ All notable changes to DemoStackKit, grouped by week. Most recent week first.
 
 ---
 
+## Week of 2026-12-07 → 2026-12-13
+
+### Added
+
+- **Manufacturing Settings job cards toggle on v16** — new shared `01_master/05_manufacturing_settings.py` seeder enables `Manufacturing Settings.enable_operations_and_job_cards` when the field exists (ERPNext v16+), keeping v15 as a no-op so Operations and Job Cards seed properly for manufacturing industries.
+
+### Changed
+
+- **Default ERPNext version updated to `v16`** — `demostackkit init`, `up`, `core/config.py`, `infra/docker-compose.yml`, `infra/.env.example`, and all `industry.yaml` manifests now default to `v16` instead of `v15`.
+- **`demostackkit list` version display** — removed the per-industry `ERPNext` column from the table and moved the active `ERPNEXT_VERSION` (from `infra/.env`, defaulting to `v16 (default)`) into the table title.
+- **HRMS branch mapping for active ERPNext version** — `demostackkit up` now maps `hrms` `version-<N>` branches to the active `ERPNEXT_VERSION` major (e.g. `version-16` on `v16`/`v16.61.0`), and re-fetches if an existing bench checkout is on a mismatched branch.
+- **Replaced deprecated `--no-mariadb-socket`** — `demostackkit up`, `BenchClient.new_site()`, and `docker/images/seeder/entrypoint.sh` now pass `--mariadb-user-host-login-scope='%'` to `bench new-site` to eliminate deprecation warnings.
+
+### Fixed
+
+- **Site readiness check in `demostackkit up`** — `_create_site_if_needed` now checks `"ready" in setup_check.stdout.split()` rather than substring matching, so `"not_ready"` is no longer treated as ready.
+- **Missing Supplier Groups & `evmfg` / `print3d` seeding bugs** — `evmfg` and `print3d` `01_master/05_suppliers.py` now create missing `Supplier Group` records under `All Supplier Groups` before inserting suppliers (required on ERPNext v16+); `evmfg` also corrects `"South Korea"` → `"Korea, Republic of"` in `suppliers.csv` and adds the missing `"Brake Disc Assembly"` operation in `01_master/08_operations.py`.
+
+---
+
 ## Week of 2026-11-24 → 2026-11-30
 
 ### Added
@@ -12,6 +32,24 @@ All notable changes to DemoStackKit, grouped by week. Most recent week first.
 - **MariaDB client TLS vs compose DB** — `frappe/erpnext` images from ~v16.61 ship MariaDB client 11.8+, which requires TLS by default against our non-TLS `mariadb:10.6`. Mount `infra/frappe-my.cnf` (`skip-ssl`) into bench containers so `bench new-site` / SQL restore succeed.
 - **Warehouse parent must be a group** — ERPNext v16.61+ rejects ledger warehouses as parents (erpnext#61565). Industry seeders that nested Dispatch Area under Finished Goods Store now parent under All Warehouses instead (FG Store remains a stock ledger).
 - **Asset Maintenance team membership** — `validate_assignee` requires every task `assign_to` user on the Asset Maintenance Team; the shared seeder now builds the team from the same employee logins used as assignees.
+
+---
+
+## Week of 2026-10-05 → 2026-10-11
+
+### Fixed
+
+- **On-demand tax account creation in `91_sales_tax_templates.py`** (ref #72) — when a company uses the generic Standard Chart of Accounts (which ships a `"Duties and Taxes"` group without country-specific leaves like `CGST`/`SGST`), `01_master/91_sales_tax_templates.py` now creates the missing leaf `Account` under the tax group on demand instead of skipping the template.
+
+---
+
+## Week of 2026-09-21 → 2026-09-27
+
+### Fixed
+
+- **Serial and Batch Bundle gate on ERPNext v16** (ref #59) — `01_master/86_batch_tracking.py` now enables `Stock Settings.enable_serial_and_batch_no_for_item` when the field exists (meta-detected so v15 remains a no-op), allowing Opening Stock reconciliations to create Serial and Batch Bundles and unblocking Sales Order seeding on v16.
+
+---
 
 ## Week of 2026-09-07 → 2026-09-13
 

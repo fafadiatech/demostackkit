@@ -31,8 +31,27 @@ class SupplierSeeder(BaseMasterSeeder):
         rows = _read_csv(csv_path)
         rows_json = json.dumps(rows)
 
+        # Ensure custom Supplier Groups referenced in the CSV exist (v16+ does not pre-create them).
+        required_groups = sorted(
+            {
+                r.get("supplier_group", "All Supplier Groups")
+                for r in rows
+                if r.get("supplier_group")
+            }
+        )
+        groups_json = json.dumps(required_groups)
+
         script = f"""
 import json
+
+for grp in json.loads('''{groups_json}'''):
+    if not frappe.db.exists('Supplier Group', grp):
+        frappe.get_doc({{
+            'doctype': 'Supplier Group',
+            'supplier_group_name': grp,
+            'parent_supplier_group': 'All Supplier Groups',
+        }}).insert(ignore_permissions=True)
+frappe.db.commit()
 
 rows = json.loads('''{rows_json}''')
 created = skipped = 0

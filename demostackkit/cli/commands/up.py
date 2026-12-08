@@ -366,7 +366,7 @@ def _create_site_if_needed(config: object, repo_root: Path) -> bool:
         f"bench new-site {site} "
         f"--mariadb-root-password '{db_root_password}' "
         f"--admin-password '{admin_password}' "
-        "--no-mariadb-socket"
+        "--mariadb-user-host-login-scope='%'"
     )
     result = subprocess.run(["docker", "exec", container, "bash", "-c", create_cmd])
     if result.returncode != 0:

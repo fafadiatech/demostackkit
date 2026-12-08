@@ -36,7 +36,7 @@ if [ ! -f "$BENCH/sites/$SITE/site_config.json" ]; then
     bench new-site "$SITE" \
         --mariadb-root-password "$DB_ROOT_PASSWORD" \
         --admin-password "$SITE_ADMIN_PASSWORD" \
-        --no-mariadb-socket
+        --mariadb-user-host-login-scope='%'
     bench --site "$SITE" install-app erpnext
     echo "==> Site created"
 else

@@ -132,7 +132,7 @@ print('1' if frappe.db.exists('{doctype}', '{name}') else '0')
             f"bench new-site {self.site} "
             f"--admin-password {admin_password!r} "
             f"--mariadb-root-password {db_root_password!r} "
-            "--no-mariadb-socket"
+            "--mariadb-user-host-login-scope='%'"
         )
         self._docker_exec(["bash", "-c", cmd])
 

@@ -76,6 +76,12 @@ OPERATIONS = [
         "description": "Wrap vehicle, crate and prepare dispatch documentation",
         "operating_cost": 300.0,
     },
+    {
+        "name": "Brake Disc Assembly",
+        "workstation": "Motor Assembly Bay",
+        "description": "Assemble and balance brake disc sub-assembly",
+        "operating_cost": 500.0,
+    },
 ]
 
 

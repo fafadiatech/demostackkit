@@ -132,7 +132,7 @@ services:
   # recreates it before the backend starts.
 
   configurator:
-    image: frappe/erpnext:${ERPNEXT_VERSION:-v15}
+    image: frappe/erpnext:${ERPNEXT_VERSION:-v16}
     # bench set-config -g passes values through ast.literal_eval, which rejects
     # bare strings like "redis://...". Write the JSON file directly instead.
     command: bash /configure.sh
@@ -155,7 +155,7 @@ services:
     restart: "no"
 
   backend:
-    image: frappe/erpnext:${ERPNEXT_VERSION:-v15}
+    image: frappe/erpnext:${ERPNEXT_VERSION:-v16}
     # No command override — default CMD is start.sh which runs gunicorn
     # via full path /home/frappe/frappe-bench/env/bin/gunicorn
     environment:
@@ -179,7 +179,7 @@ services:
     restart: unless-stopped
 
   frontend:
-    image: frappe/erpnext:${ERPNEXT_VERSION:-v15}
+    image: frappe/erpnext:${ERPNEXT_VERSION:-v16}
     command: nginx-entrypoint.sh
     environment:
       <<: *erpnext-env
@@ -200,7 +200,7 @@ services:
     restart: unless-stopped
 
   websocket:
-    image: frappe/erpnext:${ERPNEXT_VERSION:-v15}
+    image: frappe/erpnext:${ERPNEXT_VERSION:-v16}
     command: node /home/frappe/frappe-bench/apps/frappe/socketio.js
     environment:
       <<: *erpnext-env
@@ -211,7 +211,7 @@ services:
     restart: unless-stopped
 
   scheduler:
-    image: frappe/erpnext:${ERPNEXT_VERSION:-v15}
+    image: frappe/erpnext:${ERPNEXT_VERSION:-v16}
     command: bench schedule
     environment:
       <<: *erpnext-env
@@ -222,7 +222,7 @@ services:
     restart: unless-stopped
 
   queue-short:
-    image: frappe/erpnext:${ERPNEXT_VERSION:-v15}
+    image: frappe/erpnext:${ERPNEXT_VERSION:-v16}
     command: bench worker --queue short,default
     environment:
       <<: *erpnext-env
@@ -233,7 +233,7 @@ services:
     restart: unless-stopped
 
   queue-long:
-    image: frappe/erpnext:${ERPNEXT_VERSION:-v15}
+    image: frappe/erpnext:${ERPNEXT_VERSION:-v16}
     command: bench worker --queue long
     environment:
       <<: *erpnext-env

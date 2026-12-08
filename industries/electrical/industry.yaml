@@ -16,7 +16,7 @@ description: >
 maintainer: "DemoStackKit Contributors"
 license: "MIT"
 
-erpnext_version: "v15"
+erpnext_version: "v16"
 required_apps:
   - frappe
   - erpnext

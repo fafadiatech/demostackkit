@@ -17,7 +17,7 @@ maintainer: "Your Name or Org"
 license: "MIT"
 
 # ── ERPNext ───────────────────────────────────────────────────────────────────
-erpnext_version: "v15"
+erpnext_version: "v16"
 
 # Apps already baked into the Docker image — only bench install-app is run, no fetch needed.
 required_apps:

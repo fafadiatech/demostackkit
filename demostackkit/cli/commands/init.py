@@ -38,7 +38,7 @@ def init(ctx: typer.Context) -> None:
     else:
         # Write a minimal .env
         env_target.write_text(
-            "DB_ROOT_PASSWORD=erpnext\nSITE_ADMIN_PASSWORD=admin\nERPNEXT_VERSION=v15\n",
+            "DB_ROOT_PASSWORD=erpnext\nSITE_ADMIN_PASSWORD=admin\nERPNEXT_VERSION=v16\n",
             encoding="utf-8",
         )
         console.print("[green]Created infra/.env with default values[/green]")

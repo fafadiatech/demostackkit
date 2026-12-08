@@ -11,6 +11,7 @@ console = Console()
 
 def list_industries() -> None:
     """List all available industry demo environments."""
+    from demostackkit.cli.commands.use import _read_version
     from demostackkit.core.discovery import IndustryRegistry, get_industries_root
 
     industries_root = get_industries_root()
@@ -21,8 +22,12 @@ def list_industries() -> None:
         console.print(f"Expected industry directories under: [bold]{industries_root}[/bold]")
         raise typer.Exit(1)
 
+    env_file = industries_root.parent / "infra" / ".env"
+    active_version = _read_version(env_file) if env_file.exists() else "unknown"
+    version_label = "v16 (default)" if active_version == "unknown" else active_version
+
     table = Table(
-        title=f"Available Industries ({len(registry)} found)",
+        title=f"Available Industries ({len(registry)} found) · ERPNext: {version_label}",
         show_header=True,
         header_style="bold cyan",
     )
@@ -31,7 +36,6 @@ def list_industries() -> None:
     table.add_column("Version", justify="center")
     table.add_column("Site")
     table.add_column("Currency", justify="center")
-    table.add_column("ERPNext", justify="center")
 
     for cfg in registry.all():
         table.add_row(
@@ -40,7 +44,6 @@ def list_industries() -> None:
             cfg.version,
             cfg.site.name,
             cfg.company.currency,
-            cfg.erpnext_version,
         )
 
     console.print(table)

@@ -19,7 +19,7 @@ maintainer: "DemoStackKit Contributors"
 license: "MIT"
 
 # ── ERPNext ───────────────────────────────────────────────────────────────────
-erpnext_version: "v15"
+erpnext_version: "v16"
 required_apps:
   - frappe
   - erpnext

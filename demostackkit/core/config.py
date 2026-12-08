@@ -286,7 +286,7 @@ class IndustryConfig(BaseModel):
     license: str = Field(default="MIT")
 
     # ERPNext / Frappe
-    erpnext_version: str = Field(default="v15", description="ERPNext image tag")
+    erpnext_version: str = Field(default="v16", description="ERPNext image tag")
     required_apps: list[str] = Field(
         default_factory=lambda: ["frappe", "erpnext"],
         description="Frappe apps already in the Docker image (install-only, no fetch needed).",

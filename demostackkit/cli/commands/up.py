@@ -98,7 +98,14 @@ def up(
 # Frappe process containers that must reload after get-app / new-site / install-app.
 # Frontend is restarted separately after backend is healthy so nginx re-resolves the
 # backend upstream IP (otherwise jewellery.localhost can 502 after compose restart).
-_FRAPPE_PROCESS_SERVICES = ("backend", "websocket", "queue-short", "queue-long", "scheduler")
+_FRAPPE_PROCESS_SERVICES = (
+    "backend",
+    "websocket",
+    "queue-short",
+    "queue-long",
+    "scheduler",
+    "flow-server",
+)
 
 # Docker-internal URL wkhtmltopdf can reach for Print → PDF asset fetches.
 # Without this, get_url() builds http://<site>.localhost which does not resolve

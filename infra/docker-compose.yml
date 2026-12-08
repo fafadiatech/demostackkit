@@ -50,6 +50,8 @@ x-erpnext-volumes: &erpnext-volumes
   # env/ too, only backend (where get-app actually ran) can import the app;
   # every other container still raises ModuleNotFoundError.
   - env:/home/frappe/frappe-bench/env
+  # Shared runtime socket directory for Frappe Flow's flow-server daemon (v16+).
+  - flow-server:/home/frappe/frappe-bench/flow-server
   # MariaDB client 11.8+ (frappe/erpnext >= v16.61) requires TLS by default;
   # our mariadb:10.6 has none. skip-ssl keeps bench new-site / SQL restore working.
   - ./frappe-my.cnf:/home/frappe/.my.cnf:ro
@@ -133,6 +135,7 @@ services:
 
   configurator:
     image: frappe/erpnext:${ERPNEXT_VERSION:-v16}
+    user: "0:0"
     # bench set-config -g passes values through ast.literal_eval, which rejects
     # bare strings like "redis://...". Write the JSON file directly instead.
     command: bash /configure.sh
@@ -144,6 +147,7 @@ services:
     volumes:
       - sites:/home/frappe/frappe-bench/sites
       - logs:/home/frappe/frappe-bench/logs
+      - flow-server:/home/frappe/frappe-bench/flow-server
       - ./configure.sh:/configure.sh:ro
     depends_on:
       db:
@@ -242,6 +246,27 @@ services:
       backend:
         condition: service_healthy
     restart: unless-stopped
+
+  flow-server:
+    image: frappe/erpnext:${ERPNEXT_VERSION:-v16}
+    command:
+      - bash
+      - -c
+      - |
+        if bench flow-server --help >/dev/null 2>&1; then
+          exec bench flow-server serve
+        else
+          echo "bench flow-server not available in this Frappe version; exiting."
+          exit 0
+        fi
+    environment:
+      <<: *erpnext-env
+      FLOW_SERVER_MANAGER: supervisor
+    volumes: *erpnext-volumes
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: on-failure
 
   # ── Industry Seeders (one per industry, activated via profiles) ─────
   #
@@ -359,3 +384,4 @@ volumes:
   logs:
   apps:
   env:
+  flow-server:

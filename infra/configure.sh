@@ -18,9 +18,18 @@ cat > "$CONFIG_FILE" <<EOF
   "redis_queue": "redis://${REDIS_QUEUE}",
   "redis_socketio": "redis://${REDIS_QUEUE}",
   "socketio_port": 9000,
-  "host_name": "http://frontend:8080"
+  "host_name": "http://frontend:8080",
+  "webserver_host": "backend",
+  "webserver_port": 8000,
+  "flow_server_manager": "supervisor",
+  "flow_server_url": "http://backend:8000"
 }
 EOF
+chown 1000:0 "$CONFIG_FILE"
+
+# Ensure the shared flow-server runtime socket directory is writable by frappe (uid 1000).
+mkdir -p /home/frappe/frappe-bench/flow-server
+chown 1000:0 /home/frappe/frappe-bench/flow-server
 
 echo "common_site_config.json written:"
 cat "$CONFIG_FILE"

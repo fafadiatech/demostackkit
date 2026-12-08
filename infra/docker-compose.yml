@@ -254,6 +254,9 @@ services:
       - -c
       - |
         if bench flow-server --help >/dev/null 2>&1; then
+          # frappe/erpnext lacks `ps`, so `bench flow-server serve` crashes in
+          # _is_daemon() if a stale daemon.pid persists across container restarts.
+          rm -f /home/frappe/frappe-bench/flow-server/daemon.pid /home/frappe/frappe-bench/flow-server/flow.sock
           exec bench flow-server serve
         else
           echo "bench flow-server not available in this Frappe version; exiting."

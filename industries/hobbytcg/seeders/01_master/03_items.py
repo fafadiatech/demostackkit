@@ -60,6 +60,12 @@ for uom_name in json.loads('''{uoms_json}'''):
         frappe.get_doc({{'doctype': 'UOM', 'uom_name': uom_name}}).insert(ignore_permissions=True)
 frappe.db.commit()
 
+# v16+ gates has_batch_no/has_serial_no behind this Stock Settings flag
+# (erpnext#52549). Absent on v15 — has_field keeps this a no-op there.
+if frappe.get_meta('Stock Settings').has_field('enable_serial_and_batch_no_for_item'):
+    frappe.db.set_single_value('Stock Settings', 'enable_serial_and_batch_no_for_item', 1)
+    frappe.db.commit()
+
 items = json.loads('''{items_json}''')
 created = 0
 skipped = 0

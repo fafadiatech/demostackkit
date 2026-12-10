@@ -74,12 +74,10 @@ class SalesOrderSeeder(BaseTransactionSeeder):
     default_volume = 50
 
     def validate(self) -> list[str]:
-        errors = []
-        if not self.ctx.cache_get("customer_names"):
-            errors.append("customer_names not in cache")
-        if not resolve_saleable_items(self.ctx):
-            errors.append("no saleable items in cache (fg_item_codes/item_codes)")
-        return errors
+        # Soft dependency: a "minimal" industry (e.g. vanilla) may legitimately
+        # seed no customers/items at all. run() already no-ops in that case
+        # (same pattern as PaymentEntrySeeder) — don't abort the whole phase.
+        return []
 
     def run(self) -> None:
         cfg = self.ctx.industry_config

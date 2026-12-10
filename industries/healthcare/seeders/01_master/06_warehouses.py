@@ -33,7 +33,7 @@ class WarehouseSeeder(BaseMasterSeeder):
                 "parent_warehouse": f"All Warehouses - {abbr}",
             },
             {
-                "warehouse_name": "Finished Goods - MCH",
+                "warehouse_name": "Finished Goods Store",
                 "parent_warehouse": f"All Warehouses - {abbr}",
             },
         ]

@@ -32,6 +32,12 @@ class CustomerSeeder(BaseMasterSeeder):
         )
         groups_json = json.dumps(required_groups)
 
+        # Collect territories used in the CSV so we can ensure they exist.
+        required_territories = sorted(
+            {r.get("territory", "All Territories") for r in rows if r.get("territory")}
+        )
+        territories_json = json.dumps(required_territories)
+
         script = f"""
 import json
 
@@ -39,6 +45,12 @@ import json
 for grp in json.loads('''{groups_json}'''):
     if not frappe.db.exists('Customer Group', grp):
         frappe.get_doc({{'doctype': 'Customer Group', 'customer_group_name': grp, 'parent_customer_group': 'All Customer Groups'}}).insert(ignore_permissions=True)
+frappe.db.commit()
+
+# Ensure required Territories exist.
+for terr in json.loads('''{territories_json}'''):
+    if not frappe.db.exists('Territory', terr):
+        frappe.get_doc({{'doctype': 'Territory', 'territory_name': terr, 'parent_territory': 'India'}}).insert(ignore_permissions=True)
 frappe.db.commit()
 
 rows = json.loads('''{rows_json}''')

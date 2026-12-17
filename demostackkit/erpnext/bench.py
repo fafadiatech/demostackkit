@@ -146,6 +146,17 @@ print('1' if frappe.db.exists('{doctype}', '{name}') else '0')
         cmd = f"cd {self.bench_path} && bench --site {self.site} install-app {app_name}"
         self._docker_exec(["bash", "-c", cmd])
 
+    def migrate(self) -> None:
+        """Run bench migrate to sync DocType schema/custom fields with installed app code.
+
+        Idempotent — safe to call even when nothing changed. Needed whenever app
+        code could have moved ahead of the site's DB schema (e.g. an app was
+        re-fetched on a branch switch, or a previous `up` run failed after
+        fetching apps but before the site was fully migrated).
+        """
+        cmd = f"cd {self.bench_path} && bench --site {self.site} migrate"
+        self._docker_exec(["bash", "-c", cmd], timeout=600)
+
     def set_config(self, key: str, value: str) -> None:
         """Write a key into the site's site_config.json via bench set-config."""
         cmd = f"cd {self.bench_path} && bench --site {self.site} set-config {key} {value!r}"

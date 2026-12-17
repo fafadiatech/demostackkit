@@ -85,6 +85,8 @@ def up(
         )
         if apps_pruned or apps_fetched or site_created:
             _reload_frappe_services(runner)
+        console.print("[dim]Syncing site schema (bench migrate)...[/dim]")
+        bench.migrate()
         console.print("[bold cyan]Running seeders...[/bold cyan]")
         _run_seed(industry, repo_root, currency=currency)
 

@@ -27,8 +27,8 @@ for o in json.loads('''{payload}'''):
  try:
   po=frappe.get_doc({{'doctype':'Purchase Order','company':'{company}','supplier':o['supplier'],'transaction_date':o['date'],'schedule_date':o['required'],'items':[{{'item_code':i['item_code'],'qty':i['qty'],'rate':i['rate'],'schedule_date':i['schedule_date'],'uom':i['uom'],'stock_uom':i['uom'],'conversion_factor':1}} for i in o['items']]}})
   po.insert(ignore_permissions=True); po.submit(); created+=1
- except Exception as exc: print(f"WARN food PO: {{{exc}}}")
+ except Exception as exc: print(f"WARN food PO: {{exc}}")
 frappe.db.commit()
-print(f'Food Purchase Orders created: {{{created}}}')
+print(f'Food Purchase Orders created: {{created}}')
 """
   self._exec(script,timeout=300)

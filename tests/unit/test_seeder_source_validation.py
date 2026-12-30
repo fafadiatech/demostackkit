@@ -104,5 +104,27 @@ def test_item_seeder_generates_valid_python_with_uom_and_item_dicts(
     assert len(captured) == 1
     script = captured[0]
     compile(script, "generated_items.py", "exec")
-    assert 'frappe.get_doc({"doctype":"UOM","uom_name":uom})' in script
-    assert 'frappe.get_doc({"doctype":"Item"' in script
+    assert "frappe.get_doc({'doctype':'UOM','uom_name':uom})" in script
+    assert "frappe.get_doc({'doctype':'Item'" in script
+
+
+@pytest.mark.unit
+def test_food_processing_fstring_scripts_escape_literal_dict_braces() -> None:
+    """Prevent recurrence of runtime f-string format-specifier errors."""
+    import re
+
+    root = ROOT / "industries" / "food_processing" / "seeders"
+    offenders: list[str] = []
+    pattern = re.compile(r"script\s*=\s*f(?:'''|\"\"\")(.*?)(?:'''|\"\"\")", re.DOTALL)
+
+    for path in root.rglob("*.py"):
+        source = path.read_text(encoding="utf-8")
+        for match in pattern.finditer(source):
+            body = match.group(1)
+            if re.search(r"(?<!\{)\{['\"]", body):
+                offenders.append(str(path.relative_to(ROOT)))
+
+    assert not offenders, (
+        "Embedded f-string scripts contain unescaped dictionary literals: "
+        + ", ".join(sorted(set(offenders)))
+    )

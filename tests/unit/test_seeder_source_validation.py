@@ -230,3 +230,19 @@ def test_employee_seeder_fails_with_actionable_diagnostics_when_creation_fails()
     assert "ERROR Employee " in source
     assert "Employee seeding failed. First errors:" in source
     assert "Employee seeding produced zero employees for company" in source
+
+
+@pytest.mark.unit
+def test_food_processing_employee_seeder_follows_industry_employee_pattern() -> None:
+    """Keep Employee creation aligned with the proven chemical-industry flow."""
+    source = (
+        ROOT / "industries" / "food_processing" / "seeders"
+        / "01_master" / "11_employees.py"
+    ).read_text(encoding="utf-8")
+
+    assert "def resolve_department(bare):" in source
+    assert "frappe.db.exists('Department',scoped)" in source
+    assert "'department':resolve_department(dept)" in source
+    assert "print('EMPLOYEE_IDS='+json.dumps(ids))" in source
+    assert "if errors:" in source
+    assert "raise SystemExit(f'{errors} employee(s) failed to create')" in source

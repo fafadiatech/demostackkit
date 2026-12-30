@@ -157,7 +157,9 @@ def test_employee_seeder_generates_valid_python_with_inner_exception_variable(
     assert len(captured) == 1
     script = captured[0]
     compile(script, "generated_employees.py", "exec")
-    assert "WARN Employee {first} {last}: {ex}" in script
+    assert "ERROR Employee {full_name}: {ex}" in script
+    assert "'company_email':(first+'.'+last+'@foodprocessing.demo').lower()" in script
+    assert "prefered_contact_email" not in script
 
 
 @pytest.mark.unit
@@ -245,4 +247,4 @@ def test_food_processing_employee_seeder_follows_industry_employee_pattern() -> 
     assert "'department':resolve_department(dept)" in source
     assert "print('EMPLOYEE_IDS='+json.dumps(ids))" in source
     assert "if errors:" in source
-    assert "raise SystemExit(f'{errors} employee(s) failed to create')" in source
+    assert "raise SystemExit('Employee seeding failed. First errors:'" in source

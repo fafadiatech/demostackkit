@@ -1,6 +1,6 @@
 """End-to-end tests for the public DemoStackKit seeding CLI.
 
-These tests exercise python -m demostackkit seed rather than calling
+These tests exercise the installed demostackkit command rather than calling
 SeedRunner directly. They require an existing ERPNext site and healthy
 backend container. Opt in with DSK_E2E=1 after running demostackkit up.
 """
@@ -55,17 +55,14 @@ def _config() -> Any:
 
 def _run_seed_command(phase: str = "all") -> subprocess.CompletedProcess[str]:
     """Run the same command a DemoStackKit user runs and retain its output."""
+    executable = shutil.which("demostackkit")
+    command = (
+        [executable, "seed", INDUSTRY, "--phase", phase, "--verbose"]
+        if executable
+        else [sys.executable, "-m", "demostackkit", "seed", INDUSTRY, "--phase", phase, "--verbose"]
+    )
     return subprocess.run(
-        [
-            sys.executable,
-            "-m",
-            "demostackkit",
-            "seed",
-            INDUSTRY,
-            "--phase",
-            phase,
-            "--verbose",
-        ],
+        command,
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
@@ -101,10 +98,7 @@ def test_seed_cli_creates_erpnext_data_and_is_idempotent() -> None:
         f"STDOUT:\n{first.stdout[-12000:]}\nSTDERR:\n{first.stderr[-12000:]}"
     )
 
-    after_first = {
-        doctype: _doc_count(bench, doctype)
-        for doctype in before
-    }
+    after_first = {doctype: _doc_count(bench, doctype) for doctype in before}
     assert after_first["Item"] > 0, f"No Items were seeded: {after_first}"
     assert after_first["Customer"] > 0, f"No Customers were seeded: {after_first}"
     assert after_first["Supplier"] > 0, f"No Suppliers were seeded: {after_first}"
@@ -115,10 +109,7 @@ def test_seed_cli_creates_erpnext_data_and_is_idempotent() -> None:
         f"STDOUT:\n{second.stdout[-12000:]}\nSTDERR:\n{second.stderr[-12000:]}"
     )
 
-    after_second = {
-        doctype: _doc_count(bench, doctype)
-        for doctype in before
-    }
+    after_second = {doctype: _doc_count(bench, doctype) for doctype in before}
     assert after_second == after_first, (
         "Repeated seeding changed core DocType counts; expected idempotent results.\n"
         f"Before: {before}\nAfter first run: {after_first}\n"

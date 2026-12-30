@@ -12,7 +12,10 @@ erpnext_version: "v16"
 required_apps:
   - frappe
   - erpnext
-extra_apps: []
+extra_apps:
+  - name: hrms
+    source: frappe
+    branch: version-16
 company:
   name: "FreshHarvest Foods Pvt Ltd"
   abbr: "FHF"
@@ -32,6 +35,8 @@ modules:
   - Manufacturing
   - Quality Management
   - Assets
+  - HR
+  - Payroll
 seed:
   random_seed: 20261230
   volumes:
@@ -42,6 +47,9 @@ seed:
     production_orders: 9
     stock_entries: 30
     quality_inspections: 24
+    attendance_records: 420
+    leave_applications: 28
+    expense_claims: 18
   date_range:
     start: "-120d"
     end: "-1d"

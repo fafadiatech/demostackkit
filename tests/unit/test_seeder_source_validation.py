@@ -104,7 +104,7 @@ def test_item_seeder_generates_valid_python_with_uom_and_item_dicts(
     assert len(captured) == 1
     script = captured[0]
     compile(script, "generated_items.py", "exec")
-    assert "frappe.get_doc({'doctype':'UOM','uom_name':uom})" in script
+    assert "frappe.get_doc({'doctype': 'UOM', 'uom_name': uom})" in script
     assert "frappe.get_doc({'doctype': 'Item'" in script
     assert "'shelf_life_in_days': int(row.get('shelf_life_in_days') or (365 if int(row.get('has_expiry_date', 0)) else 0))" in script
 

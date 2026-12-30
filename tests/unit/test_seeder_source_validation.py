@@ -159,7 +159,8 @@ def test_employee_seeder_generates_valid_python_with_inner_exception_variable(
     compile(script, "generated_employees.py", "exec")
     assert "ERROR Employee {full_name}: {ex}" in script
     assert "'company_email':(first+'.'+last+'@foodprocessing.demo').lower()" in script
-    assert "prefered_contact_email" not in script
+    assert "'prefered_contact_email':'Company Email'" in script
+    assert "prefered_contact_email':(first+'.'+last+'@foodprocessing.demo')" not in script
 
 
 @pytest.mark.unit

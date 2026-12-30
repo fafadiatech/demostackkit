@@ -20,9 +20,9 @@ p=json.loads('''{payload}''')
 if not frappe.db.exists('DocType','Leave Application'):
  print('HRMS Leave unavailable; skipped'); raise SystemExit(0)
 for name,days in [('Casual Leave',12),('Sick Leave',10),('Earned Leave',18),('Compensatory Off',5),('Maternity Leave',180),('Paternity Leave',15)]:
- if not frappe.db.exists('Leave Type',name): frappe.get_doc({'doctype':'Leave Type','leave_type_name':name,'is_lwp':0,'allow_negative':0,'max_leaves_allowed':days,'is_carry_forward':1 if name=='Earned Leave' else 0}).insert(ignore_permissions=True)
+ if not frappe.db.exists('Leave Type',name): frappe.get_doc({{'doctype':'Leave Type','leave_type_name':name,'is_lwp':0,'allow_negative':0,'max_leaves_allowed':days,'is_carry_forward':1 if name=='Earned Leave' else 0}}).insert(ignore_permissions=True)
 frappe.db.commit()
-emps=frappe.get_all('Employee',filters={'company':p['company'],'status':'Active'},fields=['name','date_of_joining'])
+emps=frappe.get_all('Employee',filters={{'company':p['company'],'status':'Active'}},fields=['name','date_of_joining'])
 start=date.fromisoformat(p['start']); end=date.fromisoformat(p['end']); span=max((end-start).days,1); created=0
 for i in range(p['volume']):
  emp=emps[i%len(emps)]; leave_type=['Casual Leave','Sick Leave','Earned Leave','Compensatory Off'][i%4]
@@ -30,9 +30,9 @@ for i in range(p['volume']):
  if from_date.weekday()==6: from_date+=timedelta(days=1)
  to_date=from_date+timedelta(days=i%2)
  try:
-  d=frappe.get_doc({'doctype':'Leave Application','employee':emp.name,'leave_type':leave_type,'from_date':from_date,'to_date':to_date,'company':p['company'],'description':'Demo leave request for workforce planning','status':'Approved','posting_date':from_date})
+  d=frappe.get_doc({{'doctype':'Leave Application','employee':emp.name,'leave_type':leave_type,'from_date':from_date,'to_date':to_date,'company':p['company'],'description':'Demo leave request for workforce planning','status':'Approved','posting_date':from_date}})
   d.insert(ignore_permissions=True); d.status='Approved'; d.submit(); created+=1
- except Exception as ex: print(f'WARN leave {{emp.name}} {{from_date}}: {{ex}}')
-frappe.db.commit(); print(f'Leave Applications: submitted={{created}}')
+ except Exception as ex: print(f'WARN leave {{{emp.name}}} {{{from_date}}}: {{{ex}}}')
+frappe.db.commit(); print(f'Leave Applications: submitted={{{created}}}')
 """
   self._exec(script,timeout=600)

@@ -216,3 +216,17 @@ def test_hrms_expense_seeder_handles_missing_employee_doctype_and_reports_empty_
     assert "HRMS Employee DocType unavailable; employee advances and expense claims skipped" in source
     assert "no active employees exist for company" in source
     assert "Check HRMS Employee seeding output above this step." in source
+
+
+@pytest.mark.unit
+def test_employee_seeder_fails_with_actionable_diagnostics_when_creation_fails() -> None:
+    """Do not silently continue when every Employee insert fails."""
+    source = (
+        ROOT / "industries" / "food_processing" / "seeders"
+        / "01_master" / "11_employees.py"
+    ).read_text(encoding="utf-8")
+
+    assert "errors=[]" in source
+    assert "ERROR Employee " in source
+    assert "Employee seeding failed. First errors:" in source
+    assert "Employee seeding produced zero employees for company" in source

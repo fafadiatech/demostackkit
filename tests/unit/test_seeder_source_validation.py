@@ -107,6 +107,7 @@ def test_item_seeder_generates_valid_python_with_uom_and_item_dicts(
     assert "frappe.get_doc({'doctype': 'UOM', 'uom_name': uom})" in script
     assert "frappe.get_doc({'doctype': 'Item'" in script
     assert "'shelf_life_in_days': int(row.get('shelf_life_in_days') or (365 if int(row.get('has_expiry_date', 0)) else 0))" in script
+    assert "frappe.db.set_single_value('Stock Settings', 'enable_serial_and_batch_no_for_item', 1)" in script
 
 
 @pytest.mark.unit

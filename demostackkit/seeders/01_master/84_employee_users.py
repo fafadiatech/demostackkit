@@ -63,7 +63,7 @@ class EmployeeUserSeeder(BaseMasterSeeder):
 
         payload = {
             "company": company,
-            "domain": f"{self.ctx.industry_slug}.demo",
+            "domain": f"{self.ctx.industry_slug}.example.com",
             "password": cfg.seed.demo_password,
             "base_roles": list(_BASE_ROLES),
             "lead_role": _LEAD_ROLE,

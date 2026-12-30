@@ -173,3 +173,32 @@ def test_food_processing_scripts_do_not_use_triple_brace_interpolation() -> None
         "Nested Frappe scripts contain triple-brace expressions that can be "
         "evaluated by the outer f-string: " + ", ".join(sorted(offenders))
     )
+
+@pytest.mark.unit
+def test_employee_seeder_does_not_depend_on_optional_employment_type(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Employee seeding must work when the optional HRMS Employment Type is absent."""
+    from types import SimpleNamespace
+
+    ctx = SimpleNamespace(
+        industry_config=SimpleNamespace(
+            company=SimpleNamespace(name="FreshHarvest Foods Pvt Ltd", abbr="FHF")
+        ),
+        cache_set=lambda key, value: None,
+    )
+    classes = discover_seeders(ROOT / "industries" / "food_processing")
+    seeder_cls = next(cls for cls in classes if cls.__name__ == "EmployeeSeeder")
+    captured: list[str] = []
+    monkeypatch.setattr(
+        seeder_cls, "_exec", lambda self, script, timeout=120: captured.append(script)
+    )
+
+    seeder_cls(ctx).run()
+
+    assert len(captured) == 1
+    script = captured[0]
+    compile(script, "generated_employees.py", "exec")
+    assert "'Employment Type'" not in script
+    assert "'employment_type'" not in script
+    assert "'employee_type_name'" not in script

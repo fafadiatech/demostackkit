@@ -39,7 +39,7 @@ for dept,designations in p['departments'].items():
   if not frappe.db.exists('Designation',title): frappe.get_doc({{'doctype':'Designation','designation_name':title}}).insert(ignore_permissions=True)
 # Employment Type is optional in HRMS. Avoid creating it here: it is not
 # part of ERPNext core and may be absent when HRMS is not installed.
-frappe.db.commit(); created=skipped=0; ids=[]
+frappe.db.commit(); created=skipped=0; ids=[]; errors=[]
 for first,last,gender,designation,dept,dob,joining in p['people']:
  name=frappe.db.get_value('Employee',{{'employee_name':first+' '+last,'company':company}},'name')
  if name: skipped+=1; ids.append(name); continue

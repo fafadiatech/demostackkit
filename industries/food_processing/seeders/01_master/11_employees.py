@@ -54,7 +54,7 @@ for first,last,gender,designation,dept,dob,joining in p['people']:
  if name:
   skipped+=1; ids.append(name); continue
  try:
-  doc=frappe.get_doc({{'doctype':'Employee','first_name':first,'last_name':last,'company':company,'gender':gender,'date_of_birth':dob,'date_of_joining':joining,'designation':designation,'department':resolve_department(dept),'status':'Active','prefered_contact_email':(first+'.'+last+'@foodprocessing.demo').lower()}})
+  doc=frappe.get_doc({{'doctype':'Employee','first_name':first,'last_name':last,'company':company,'gender':gender,'date_of_birth':dob,'date_of_joining':joining,'designation':designation,'department':resolve_department(dept),'status':'Active','company_email':(first+'.'+last+'@foodprocessing.demo').lower()}})
   doc.insert(ignore_permissions=True); created+=1; ids.append(doc.name)
  except Exception as ex:
   message=f'ERROR Employee {{full_name}}: {{ex}}'

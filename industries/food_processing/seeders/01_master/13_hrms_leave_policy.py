@@ -6,7 +6,7 @@ class HRMSLeavePolicySeeder(BaseMasterSeeder):
  priority=83
  def run(self):
   company=self.ctx.cache_get('company_name',self.ctx.industry_config.company.name)
-  script=f\"\"\"
+  script=f"""
 company='{company}'
 if not frappe.db.exists('DocType','Leave Policy'):
  print('Leave Policy doctype unavailable; skipped'); raise SystemExit(0)
@@ -27,5 +27,5 @@ for emp in emps:
    d.insert(ignore_permissions=True); d.submit(); made+=1
   except Exception as ex: print(f'WARN leave allocation {{emp.name}} {{leave_type}}: {{ex}}')
 frappe.db.commit(); print(f'Leave allocations submitted={{made}}')
-\"\"\"
+"""
   self._exec(script,timeout=600)

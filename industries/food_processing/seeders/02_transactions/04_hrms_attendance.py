@@ -34,7 +34,7 @@ for i in range(p['volume']):
  try:
   d=frappe.get_doc({{'doctype':'Attendance','employee':emp.name,'employee_name':frappe.db.get_value('Employee',emp.name,'employee_name'),'company':p['company'],'attendance_date':day,'status':status,'shift':'Morning Production Shift' if emp.department and 'Production' in emp.department else 'General Shift'}})
   d.insert(ignore_permissions=True); d.submit(); made+=1
- except Exception as ex: print(f'WARN attendance {{{emp.name}}} {{{day}}}: {{{ex}}}')
-frappe.db.commit(); print(f'Attendance: submitted={{{made}}}, existing={{{exists}}}')
+ except Exception as ex: print(f'WARN attendance {{emp.name}} {{day}}: {{ex}}')
+frappe.db.commit(); print(f'Attendance: submitted={{made}}, existing={{exists}}')
 """
   self._exec(script,timeout=600)

@@ -551,7 +551,7 @@ What every hand-authored project carries:
 
 ### Logins for employees
 
-Tasks are assigned to Users, but seeded Employees arrive with no `user_id`. A shared seeder (`demostackkit/seeders/01_master/84_employee_users.py`) creates one login per employee (`first.last@<slug>.demo`, password from `seed.demo_password`), links `Employee.user_id`, and grants **`Projects User`** — `task.json` grants read/write to that role and nothing else, so without it every assignment silently becomes a document share instead.
+Tasks are assigned to Users, but seeded Employees arrive with no `user_id`. A shared seeder (`demostackkit/seeders/01_master/84_employee_users.py`) creates one login per employee (`first.last@<slug>.example.com`, password from `seed.demo_password`), links `Employee.user_id`, and grants **`Projects User`** — `task.json` grants read/write to that role and nothing else, so without it every assignment silently becomes a document share instead.
 
 It deliberately sets `create_user_permission = 0`. ERPNext's default of `1` restricts each login to its own Employee record, which cascades into Timesheet, Leave and Attendance and makes a demo site look broken to anyone who signs in to look around.
 

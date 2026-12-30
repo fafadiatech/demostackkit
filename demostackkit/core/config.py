@@ -75,6 +75,15 @@ class SeedVolumes(BaseModel):
     customers: int = Field(default=20, ge=1)
     suppliers: int = Field(default=15, ge=1)
     quality_inspections: int = Field(default=30, ge=1)
+    attendance_records: int = Field(default=420, ge=0)
+    leave_applications: int = Field(default=28, ge=0)
+    expense_claims: int = Field(default=18, ge=0)
+    hr_development_records: int = Field(default=20, ge=0)
+    hrms_doctype_records: int = Field(
+        default=1,
+        ge=1,
+        description="Records to create for each eligible empty DocType discovered in installed HRMS modules",
+    )
     projects: int = Field(
         default=4,
         ge=0,

@@ -29,8 +29,8 @@ for r in json.loads('''{payload}'''):
  try:
   qi=frappe.get_doc({{'doctype':'Quality Inspection','company':'{company}','inspection_type':'Outgoing','item_code':r['item_code'],'sample_size':5,'report_date':r['date'],'status':r['status'],'inspected_by':'Administrator','readings':r['readings']}})
   qi.flags.ignore_mandatory=True; qi.insert(ignore_permissions=True); qi.submit(); created+=1
- except Exception as exc: print(f"WARN food QC: {{{exc}}}")
+ except Exception as exc: print(f"WARN food QC: {{exc}}")
 frappe.db.commit()
-print(f'Food Quality Inspections created: {{{created}}}')
+print(f'Food Quality Inspections created: {{created}}')
 """
   self._exec(script,timeout=300)

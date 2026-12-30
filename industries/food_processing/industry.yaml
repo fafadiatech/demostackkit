@@ -50,6 +50,7 @@ seed:
     attendance_records: 420
     leave_applications: 28
     expense_claims: 18
+    hrms_doctype_records: 1
   date_range:
     start: "-120d"
     end: "-1d"

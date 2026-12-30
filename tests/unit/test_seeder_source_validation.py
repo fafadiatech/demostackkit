@@ -202,3 +202,17 @@ def test_employee_seeder_does_not_depend_on_optional_employment_type(
     assert "'Employment Type'" not in script
     assert "'employment_type'" not in script
     assert "'employee_type_name'" not in script
+
+
+@pytest.mark.unit
+def test_hrms_expense_seeder_handles_missing_employee_doctype_and_reports_empty_workforce() -> None:
+    """Optional HRMS workflows must skip cleanly when Employee is not installed."""
+    source = (
+        ROOT / "industries" / "food_processing" / "seeders"
+        / "02_transactions" / "06_hrms_expenses.py"
+    ).read_text(encoding="utf-8")
+
+    assert "frappe.db.exists('DocType','Employee')" in source
+    assert "HRMS Employee DocType unavailable; employee advances and expense claims skipped" in source
+    assert "no active employees exist for company" in source
+    assert "Check HRMS Employee seeding output above this step." in source

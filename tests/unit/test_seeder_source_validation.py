@@ -130,3 +130,31 @@ def test_food_processing_fstring_scripts_escape_literal_dict_braces() -> None:
         "Embedded f-string scripts contain unescaped dictionary literals: "
         + ", ".join(sorted(set(offenders)))
     )
+
+
+@pytest.mark.unit
+def test_employee_seeder_generates_valid_python_with_inner_exception_variable(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The generated Frappe script must interpolate its own exception variable."""
+    from types import SimpleNamespace
+
+    ctx = SimpleNamespace(
+        industry_config=SimpleNamespace(
+            company=SimpleNamespace(name="FreshHarvest Foods Pvt Ltd", abbr="FHF")
+        ),
+        cache_set=lambda key, value: None,
+    )
+    classes = discover_seeders(ROOT / "industries" / "food_processing")
+    seeder_cls = next(cls for cls in classes if cls.__name__ == "EmployeeSeeder")
+    captured: list[str] = []
+    monkeypatch.setattr(
+        seeder_cls, "_exec", lambda self, script, timeout=120: captured.append(script)
+    )
+
+    seeder_cls(ctx).run()
+
+    assert len(captured) == 1
+    script = captured[0]
+    compile(script, "generated_employees.py", "exec")
+    assert "WARN Employee {first} {last}: {ex}" in script

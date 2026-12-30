@@ -47,7 +47,7 @@ for first,last,gender,designation,dept,dob,joining in p['people']:
   doc=frappe.get_doc({{'doctype':'Employee','first_name':first,'last_name':last,'company':company,'gender':gender,'date_of_birth':dob,'date_of_joining':joining,'designation':designation,'department':dept+' - '+abbr,'employment_type':'Full-time','status':'Active','prefered_contact_email':(first+'.'+last+'@foodprocessing.demo').lower()}})
   doc.insert(ignore_permissions=True); created+=1; ids.append(doc.name)
  except Exception as ex: print(f'WARN Employee {{first}} {{last}}: {{ex}}')
-frappe.db.commit(); print(f'HRMS Employees: created={{{created}}}, existing={{{skipped}}}, total={{{len(ids)}}}')
+frappe.db.commit(); print(f'HRMS Employees: created={{created}}, existing={{skipped}}, total={{len(ids)}}')
 """
   self._exec(script,timeout=300)
   self.ctx.cache_set('employee_names',[f'{p[0]} {p[1]}' for p in PEOPLE])

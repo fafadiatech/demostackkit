@@ -13,7 +13,7 @@ class WarehouseSeeder(BaseMasterSeeder):
 import json
 for name,parent in json.loads('''{payload}'''):
  full=name+' - {abbr}'
- if not frappe.db.exists('Warehouse',full): frappe.get_doc({'doctype':'Warehouse','warehouse_name':name,'parent_warehouse':parent,'company':'{company}'}).insert(ignore_permissions=True)
+ if not frappe.db.exists('Warehouse',full): frappe.get_doc({{'doctype':'Warehouse','warehouse_name':name,'parent_warehouse':parent,'company':'{company}'}}).insert(ignore_permissions=True)
 frappe.db.commit()
 """
   self._exec(script)

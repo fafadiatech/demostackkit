@@ -11,8 +11,8 @@ class BOMSeeder(BaseMasterSeeder):
   script=f"""
 import json
 for r in json.loads('''{payload}'''):
- if frappe.db.count('BOM',{'item':r['item'],'docstatus':1}): continue
- doc=frappe.get_doc({'doctype':'BOM','company':'{company}','item':r['item'],'quantity':r['qty'],'with_operations':1,'routing':r['routing'],'is_active':1,'is_default':1,'items':[{'item_code':i[0],'qty':i[1],'uom':i[2],'stock_uom':i[2],'conversion_factor':1,'rate':i[3]} for i in r['items']]})
+ if frappe.db.count('BOM',{{'item':r['item'],'docstatus':1}}): continue
+ doc=frappe.get_doc({{'doctype':'BOM','company':'{company}','item':r['item'],'quantity':r['qty'],'with_operations':1,'routing':r['routing'],'is_active':1,'is_default':1,'items':[{{'item_code':i[0],'qty':i[1],'uom':i[2],'stock_uom':i[2],'conversion_factor':1,'rate':i[3]}} for i in r['items']]}})
  doc.insert(ignore_permissions=True); doc.submit()
 frappe.db.commit()
 print('Food BOMs: 3 recipe BOMs created or already present')

@@ -22,15 +22,15 @@ class QualityInspectionSeeder(BaseTransactionSeeder):
     readings.append({'specification':spec,'value_type':'Numeric','min_value':lo,'max_value':hi,'reading_1':str(val),'status':'Accepted' if accepted else 'Rejected'})
    records.append({'item_code':rng.choice(products),'date':(start+timedelta(days=rng.randint(0,span))).isoformat(),'status':'Accepted' if accepted else 'Rejected','readings':readings})
   payload=json.dumps(records)
-  script=f\"\"\"
+  script=f"""
 import json
 created=0
 for r in json.loads('''{payload}'''):
  try:
   qi=frappe.get_doc({'doctype':'Quality Inspection','company':'{company}','inspection_type':'Outgoing','item_code':r['item_code'],'sample_size':5,'report_date':r['date'],'status':r['status'],'inspected_by':'Administrator','readings':r['readings']})
   qi.flags.ignore_mandatory=True; qi.insert(ignore_permissions=True); qi.submit(); created+=1
- except Exception as exc: print(f\"WARN food QC: {{exc}}\")
+ except Exception as exc: print(f"WARN food QC: {{exc}}")
 frappe.db.commit()
 print(f'Food Quality Inspections created: {{created}}')
-\"\"\"
+"""
   self._exec(script,timeout=300)

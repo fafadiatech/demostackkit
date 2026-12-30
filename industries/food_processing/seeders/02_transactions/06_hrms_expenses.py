@@ -16,8 +16,12 @@ class HRMSExpenseSeeder(BaseTransactionSeeder):
 import json
 from datetime import date,timedelta
 p=json.loads('''{payload}''')
+if not frappe.db.exists('DocType','Employee'):
+ print('HRMS Employee DocType unavailable; employee advances and expense claims skipped')
+ raise SystemExit(0)
 emps=frappe.get_all('Employee',filters={{'company':p['company'],'status':'Active'}},fields=['name'])
-if not emps: raise SystemExit('No employees for HRMS expenses')
+if not emps:
+ raise SystemExit('HRMS Employee DocType is installed, but no active employees exist for company '+p['company']+'. Check HRMS Employee seeding output above this step.')
 created_adv=created_claim=0
 for i in range(max(3,p['volume']//4)):
  emp=emps[(i*3)%len(emps)]; dt=date.fromisoformat(p['start'])+timedelta(days=i*9)

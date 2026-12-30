@@ -249,3 +249,15 @@ def test_food_processing_employee_seeder_follows_industry_employee_pattern() -> 
     assert "print('EMPLOYEE_IDS='+json.dumps(ids))" in source
     assert "if errors:" in source
     assert "raise SystemExit('Employee seeding failed. First errors:'" in source
+
+
+@pytest.mark.unit
+def test_employee_user_seeder_uses_valid_reserved_email_domain() -> None:
+    """Demo login addresses must pass Frappe email validation."""
+    source = (
+        ROOT / "demostackkit" / "seeders" / "01_master" / "84_employee_users.py"
+    ).read_text(encoding="utf-8")
+
+    assert '"domain": f"{self.ctx.industry_slug}.example.com"' in source
+    assert '"domain": f"{self.ctx.industry_slug}.demo"' not in source
+    assert "candidate = local + '@' + payload['domain']" in source

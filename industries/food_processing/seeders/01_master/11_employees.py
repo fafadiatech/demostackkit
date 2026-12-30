@@ -37,26 +37,14 @@ for dept,designations in p['departments'].items():
  if not frappe.db.exists('Department',name): frappe.get_doc({{'doctype':'Department','department_name':dept,'company':company,'parent_department':root}}).insert(ignore_permissions=True)
  for title in designations:
   if not frappe.db.exists('Designation',title): frappe.get_doc({{'doctype':'Designation','designation_name':title}}).insert(ignore_permissions=True)
-# Employment Type is provided by the optional HRMS app, not Frappe core.
-# In HRMS v16 its autoname field is employee_type_name (not employment_type).
-# Some demo stacks install ERPNext without HRMS; do not make Employee creation
-# fail because this optional linked DocType is unavailable or has stale metadata.
-employment_type_available = (
-    'hrms' in frappe.get_installed_apps()
-    and frappe.db.exists('DocType', 'Employment Type')
-)
-if employment_type_available:
- for title in ['Full-time','Part-time','Contract','Internship']:
-  if not frappe.db.exists('Employment Type',title):
-   frappe.get_doc({{'doctype':'Employment Type','employee_type_name':title}}).insert(ignore_permissions=True)
+# Employment Type is optional in HRMS. Avoid creating it here: it is not
+# part of ERPNext core and may be absent when HRMS is not installed.
 frappe.db.commit(); created=skipped=0; ids=[]
 for first,last,gender,designation,dept,dob,joining in p['people']:
  name=frappe.db.get_value('Employee',{{'employee_name':first+' '+last,'company':company}},'name')
  if name: skipped+=1; ids.append(name); continue
  try:
   doc=frappe.get_doc({{'doctype':'Employee','first_name':first,'last_name':last,'company':company,'gender':gender,'date_of_birth':dob,'date_of_joining':joining,'designation':designation,'department':dept+' - '+abbr,'status':'Active','prefered_contact_email':(first+'.'+last+'@foodprocessing.demo').lower()}})
-  if employment_type_available:
-   doc.employment_type = 'Full-time'
   doc.insert(ignore_permissions=True); created+=1; ids.append(doc.name)
  except Exception as ex: print(f'WARN Employee {{first}} {{last}}: {{ex}}')
 frappe.db.commit(); print(f'HRMS Employees: created={{created}}, existing={{skipped}}, total={{len(ids)}}')

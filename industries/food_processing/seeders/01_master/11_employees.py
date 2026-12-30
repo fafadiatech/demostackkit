@@ -24,7 +24,7 @@ class EmployeeSeeder(BaseMasterSeeder):
  def run(self):
   cfg=self.ctx.industry_config; company=cfg.company.name; abbr=cfg.company.abbr
   payload=json.dumps({'departments':DEPARTMENTS,'people':PEOPLE})
-  script=f\"\"\"
+  script=f"""
 import json
 p=json.loads('''{payload}'''); company='{company}'; abbr='{abbr}'
 if not frappe.db.exists('DocType','Employee'):
@@ -48,7 +48,7 @@ for first,last,gender,designation,dept,dob,joining in p['people']:
   doc.insert(ignore_permissions=True); created+=1; ids.append(doc.name)
  except Exception as ex: print(f'WARN Employee {{first}} {{last}}: {{ex}}')
 frappe.db.commit(); print(f'HRMS Employees: created={{created}}, existing={{skipped}}, total={{len(ids)}}')
-\"\"\"
+"""
   self._exec(script,timeout=300)
   self.ctx.cache_set('employee_names',[f'{p[0]} {p[1]}' for p in PEOPLE])
   self.ctx.cache_set('employee_designations',[p[3] for p in PEOPLE])

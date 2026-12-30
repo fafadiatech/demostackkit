@@ -1,0 +1,20 @@
+item_code,item_name,item_group,stock_uom,description,is_stock_item,is_sales_item,is_purchase_item,has_batch_no,has_expiry_date,valuation_rate,selling_rate
+FHF-RM-001,Fresh Alphonso Mango Pulp,Fruits & Vegetables,Kg,Frozen ripe Alphonso mango pulp for juice blending,1,0,1,1,1,38,0
+FHF-RM-002,Fresh Tomato,Fruits & Vegetables,Kg,Grade A ripe tomatoes for ketchup processing,1,0,1,1,1,32,0
+FHF-RM-003,Fresh Table Potato,Fruits & Vegetables,Kg,Chip-grade potatoes with high dry matter content,1,0,1,1,1,28,0
+FHF-RM-004,Cane Sugar,Ingredients & Additives,Kg,Food-grade refined cane sugar,1,0,1,1,1,65,0
+FHF-RM-005,Citric Acid Food Grade,Ingredients & Additives,Kg,Food-grade acidity regulator INS 330,1,0,1,1,1,420,0
+FHF-RM-006,Refined Sugar,Ingredients & Additives,Kg,Food-grade refined sugar for ketchup,1,0,1,1,1,48,0
+FHF-RM-007,Food Grade Salt,Ingredients & Additives,Kg,Iodised food-grade salt,1,0,1,1,1,22,0
+FHF-RM-008,Spice Blend,Ingredients & Additives,Kg,Food-grade spice blend for tomato ketchup,1,0,1,1,1,180,0
+FHF-RM-009,Refined Sunflower Oil,Ingredients & Additives,Litre,Refined sunflower oil for potato chip frying,1,0,1,1,1,135,0
+FHF-RM-010,Seasoning Masala,Ingredients & Additives,Kg,Food-grade masala seasoning blend,1,0,1,1,1,160,0
+FHF-PK-001,Food Grade PET Juice Bottle 1L,Bottles & Closures,Nos,One litre food grade PET bottle,1,0,1,0,0,8,0
+FHF-PK-002,Juice Bottle Cap Tamper Seal,Bottles & Closures,Nos,Tamper evident screw cap and seal,1,0,1,0,0,1.8,0
+FHF-PK-003,Food Grade Ketchup Pouch 1kg,Flexible Packaging,Nos,One kilogram laminated food grade ketchup pouch,1,0,1,0,0,4.5,0
+FHF-PK-004,Ketchup Pouch Spout Cap,Bottles & Closures,Nos,Food grade pouch spout and closure,1,0,1,0,0,1.2,0
+FHF-PK-005,Potato Chips Metallised Pouch 200g,Flexible Packaging,Nos,High barrier metallised pouch for 200g chips,1,0,1,0,0,5,0
+FHF-PK-006,Chips Pouch Nitrogen Flush Film,Flexible Packaging,Nos,Food grade nitrogen flush sealing film,1,0,1,0,0,1.5,0
+FHF-FG-001,FreshHarvest Alphonso Mango Juice 1L,Mango Juice,Nos,One litre mango fruit beverage,1,1,0,1,1,68,120
+FHF-FG-002,FreshHarvest Tomato Ketchup 1kg,Tomato Ketchup,Nos,One kilogram tomato ketchup pouch,1,1,0,1,1,82,145
+FHF-FG-003,FreshHarvest Masala Potato Chips 200g,Potato Chips,Nos,200 gram masala potato chips pouch,1,1,0,1,1,46,85

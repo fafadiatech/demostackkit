@@ -69,3 +69,40 @@ def test_item_group_seeder_generates_valid_python_and_group_parents(
     assert 'parent_names = ["Raw Materials", "Packaging Materials", "Finished Foods"]' in script
     assert script.index('"is_group", 1') < script.index('for name, parent in json.loads')
     assert "Invalid format specifier" not in script
+
+
+@pytest.mark.unit
+def test_item_seeder_generates_valid_python_with_uom_and_item_dicts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Catch unescaped dictionary braces in the ItemSeeder f-string."""
+    from types import SimpleNamespace
+
+    industry_dir = tmp_path
+    csv_path = industry_dir / "items.csv"
+    csv_path.write_text(
+        "item_code,item_name,item_group,stock_uom,description,is_stock_item,"
+        "is_sales_item,is_purchase_item,has_batch_no,has_expiry_date,"
+        "valuation_rate,selling_rate\n"
+        "TEST-ITEM,Test Item,Ingredients & Additives,Kg,Test,1,1,1,0,0,10,12\n",
+        encoding="utf-8",
+    )
+    ctx = SimpleNamespace(
+        industry_config=SimpleNamespace(
+            industry_dir=industry_dir,
+            data=SimpleNamespace(items=Path("items.csv")),
+        ),
+        cache_set=lambda key, value: None,
+    )
+
+    classes = discover_seeders(ROOT / "industries" / "food_processing")
+    seeder_cls = next(cls for cls in classes if cls.__name__ == "ItemSeeder")
+    captured: list[str] = []
+    monkeypatch.setattr(seeder_cls, "_exec", lambda self, script, timeout=120: captured.append(script))
+    seeder_cls(ctx).run()
+
+    assert len(captured) == 1
+    script = captured[0]
+    compile(script, "generated_items.py", "exec")
+    assert 'frappe.get_doc({"doctype":"UOM","uom_name":uom})' in script
+    assert 'frappe.get_doc({"doctype":"Item"' in script

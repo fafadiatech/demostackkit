@@ -13,7 +13,7 @@ class HRMSLeaveSeeder(BaseTransactionSeeder):
   cfg=self.ctx.industry_config; company=self.ctx.cache_get('company_name',cfg.company.name)
   start=parse_relative_date(cfg.seed.date_range.start); end=parse_relative_date(cfg.seed.date_range.end)
   payload=json.dumps({'company':company,'start':start.isoformat(),'end':end.isoformat(),'volume':self.volume})
-  script=f\"\"\"
+  script=f"""
 import json
 from datetime import date,timedelta
 p=json.loads('''{payload}''')
@@ -34,5 +34,5 @@ for i in range(p['volume']):
   d.insert(ignore_permissions=True); d.status='Approved'; d.submit(); created+=1
  except Exception as ex: print(f'WARN leave {{emp.name}} {{from_date}}: {{ex}}')
 frappe.db.commit(); print(f'Leave Applications: submitted={{created}}')
-\"\"\"
+"""
   self._exec(script,timeout=600)

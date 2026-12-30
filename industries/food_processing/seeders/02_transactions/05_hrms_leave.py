@@ -32,7 +32,7 @@ for i in range(p['volume']):
  try:
   d=frappe.get_doc({{'doctype':'Leave Application','employee':emp.name,'leave_type':leave_type,'from_date':from_date,'to_date':to_date,'company':p['company'],'description':'Demo leave request for workforce planning','status':'Approved','posting_date':from_date}})
   d.insert(ignore_permissions=True); d.status='Approved'; d.submit(); created+=1
- except Exception as ex: print(f'WARN leave {{{emp.name}}} {{{from_date}}}: {{{ex}}}')
-frappe.db.commit(); print(f'Leave Applications: submitted={{{created}}}')
+ except Exception as ex: print(f'WARN leave {{emp.name}} {{from_date}}: {{ex}}')
+frappe.db.commit(); print(f'Leave Applications: submitted={{created}}')
 """
   self._exec(script,timeout=600)

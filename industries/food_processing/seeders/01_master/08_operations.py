@@ -11,7 +11,7 @@ class OperationSeeder(BaseMasterSeeder):
   script=f"""
 import json
 for name,ws,desc,cost in json.loads('''{payload}'''):
- if not frappe.db.exists('Operation',name): frappe.get_doc({'doctype':'Operation','name':name,'workstation':ws,'description':desc,'operating_cost':cost}).insert(ignore_permissions=True)
+ if not frappe.db.exists('Operation',name): frappe.get_doc({{'doctype':'Operation','name':name,'workstation':ws,'description':desc,'operating_cost':cost}}).insert(ignore_permissions=True)
 frappe.db.commit()
 """
   self._exec(script,timeout=120)

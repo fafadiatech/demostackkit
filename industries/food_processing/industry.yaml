@@ -4,12 +4,14 @@ slug: "food_processing"
 version: "1.0.0"
 description: >
   ERPNext demo for mango juice, tomato ketchup and potato chips manufacturing,
-  including traceable ingredient procurement, recipe BOMs, production,
-  shelf-life inventory, food-safety QC and order fulfilment.
+  with traceable procurement, recipe BOMs, production, shelf-life inventory,
+  food-safety quality checks and order fulfilment.
 maintainer: "CodeQuity"
 license: "MIT"
 erpnext_version: "v16"
-required_apps: [frappe, erpnext]
+required_apps:
+  - frappe
+  - erpnext
 extra_apps: []
 company:
   name: "FreshHarvest Foods Pvt Ltd"
@@ -22,7 +24,14 @@ site:
   admin_password: "${SITE_ADMIN_PASSWORD:-admin}"
   language: "en"
   timezone: "Asia/Kolkata"
-modules: [Accounts, Buying, Selling, Stock, Manufacturing, Quality Management]
+modules:
+  - Accounts
+  - Buying
+  - Selling
+  - Stock
+  - Manufacturing
+  - Quality Management
+  - Assets
 seed:
   random_seed: 20261230
   volumes:
@@ -33,7 +42,9 @@ seed:
     production_orders: 9
     stock_entries: 30
     quality_inspections: 24
-  date_range: {start: "-120d", end: "-1d"}
+  date_range:
+    start: "-120d"
+    end: "-1d"
   opening_stock:
     enabled: true
     warehouse: "Raw Material Store"
@@ -50,21 +61,37 @@ data:
 users:
   - email: "production.manager@foodprocessing.demo"
     full_name: "Arjun Rao"
-    roles: [Manufacturing Manager, Stock Manager]
+    roles:
+      - Manufacturing Manager
+      - Stock Manager
   - email: "quality@foodprocessing.demo"
     full_name: "Meera Nair"
-    roles: [Manufacturing Manager]
+    roles:
+      - Manufacturing Manager
   - email: "sales@foodprocessing.demo"
     full_name: "Priya Sharma"
-    roles: [Sales Manager]
+    roles:
+      - Sales Manager
   - email: "purchase@foodprocessing.demo"
     full_name: "Rahul Menon"
-    roles: [Purchase Manager, Stock Manager]
-dashboards: {default: ""}
-reports: {featured: ["Food Production Batch Summary", "Expiry & Shelf-life Stock"]}
-workspaces: {default: ""}
+    roles:
+      - Purchase Manager
+      - Stock Manager
+dashboards:
+  default: ""
+reports:
+  featured:
+    - "Food Production Batch Summary"
+    - "Expiry & Shelf-life Stock"
+workspaces:
+  default: ""
 validate:
   min_sales_orders: 12
   min_items: 15
   min_customers: 10
-  required_doctypes: [BOM, Routing, Workstation, Operation, Quality Inspection]
+  required_doctypes:
+    - BOM
+    - Routing
+    - Workstation
+    - Operation
+    - Quality Inspection

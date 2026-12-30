@@ -158,3 +158,18 @@ def test_employee_seeder_generates_valid_python_with_inner_exception_variable(
     script = captured[0]
     compile(script, "generated_employees.py", "exec")
     assert "WARN Employee {first} {last}: {ex}" in script
+
+
+@pytest.mark.unit
+def test_food_processing_scripts_do_not_use_triple_brace_interpolation() -> None:
+    """Catch inner-script variables accidentally evaluated by the outer f-string."""
+    root = ROOT / "industries" / "food_processing" / "seeders"
+    offenders: list[str] = []
+    for path in root.rglob("*.py"):
+        source = path.read_text(encoding="utf-8")
+        if "{{{" in source or "}}}" in source:
+            offenders.append(str(path.relative_to(ROOT)))
+    assert not offenders, (
+        "Nested Frappe scripts contain triple-brace expressions that can be "
+        "evaluated by the outer f-string: " + ", ".join(sorted(offenders))
+    )

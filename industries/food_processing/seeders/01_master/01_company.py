@@ -28,7 +28,7 @@ if not frappe.db.exists("Company", "{company.name}"):
         "country": "{company.country}",
         "create_chart_of_accounts_based_on": "Standard Template",
         "chart_of_accounts": "Standard",
-    }).insert(ignore_permissions=True)
+    }}).insert(ignore_permissions=True)
 
 frappe.db.commit()
 print("Company ready: {company.name}")

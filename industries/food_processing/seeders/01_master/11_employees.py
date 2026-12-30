@@ -31,23 +31,23 @@ if not frappe.db.exists('DocType','Employee'):
  print('HRMS not installed; employee seed skipped'); raise SystemExit(0)
 root='All Departments - '+abbr
 if not frappe.db.exists('Department',root):
- frappe.get_doc({'doctype':'Department','department_name':'All Departments','company':company,'is_group':1}).insert(ignore_permissions=True)
+ frappe.get_doc({{'doctype':'Department','department_name':'All Departments','company':company,'is_group':1}}).insert(ignore_permissions=True)
 for dept,designations in p['departments'].items():
  name=dept+' - '+abbr
- if not frappe.db.exists('Department',name): frappe.get_doc({'doctype':'Department','department_name':dept,'company':company,'parent_department':root}).insert(ignore_permissions=True)
+ if not frappe.db.exists('Department',name): frappe.get_doc({{'doctype':'Department','department_name':dept,'company':company,'parent_department':root}}).insert(ignore_permissions=True)
  for title in designations:
-  if not frappe.db.exists('Designation',title): frappe.get_doc({'doctype':'Designation','designation_name':title}).insert(ignore_permissions=True)
+  if not frappe.db.exists('Designation',title): frappe.get_doc({{'doctype':'Designation','designation_name':title}}).insert(ignore_permissions=True)
 for title in ['Full-time','Part-time','Contract','Internship']:
- if not frappe.db.exists('Employment Type',title): frappe.get_doc({'doctype':'Employment Type','employment_type':title}).insert(ignore_permissions=True)
+ if not frappe.db.exists('Employment Type',title): frappe.get_doc({{'doctype':'Employment Type','employment_type':title}}).insert(ignore_permissions=True)
 frappe.db.commit(); created=skipped=0; ids=[]
 for first,last,gender,designation,dept,dob,joining in p['people']:
- name=frappe.db.get_value('Employee',{'employee_name':first+' '+last,'company':company},'name')
+ name=frappe.db.get_value('Employee',{{'employee_name':first+' '+last,'company':company}},'name')
  if name: skipped+=1; ids.append(name); continue
  try:
-  doc=frappe.get_doc({'doctype':'Employee','first_name':first,'last_name':last,'company':company,'gender':gender,'date_of_birth':dob,'date_of_joining':joining,'designation':designation,'department':dept+' - '+abbr,'employment_type':'Full-time','status':'Active','prefered_contact_email':(first+'.'+last+'@foodprocessing.demo').lower()})
+  doc=frappe.get_doc({{'doctype':'Employee','first_name':first,'last_name':last,'company':company,'gender':gender,'date_of_birth':dob,'date_of_joining':joining,'designation':designation,'department':dept+' - '+abbr,'employment_type':'Full-time','status':'Active','prefered_contact_email':(first+'.'+last+'@foodprocessing.demo').lower()}})
   doc.insert(ignore_permissions=True); created+=1; ids.append(doc.name)
  except Exception as ex: print(f'WARN Employee {{first}} {{last}}: {{ex}}')
-frappe.db.commit(); print(f'HRMS Employees: created={{created}}, existing={{skipped}}, total={{len(ids)}}')
+frappe.db.commit(); print(f'HRMS Employees: created={{created}}, existing={{skipped}}, total={{{len(ids)}}}')
 """
   self._exec(script,timeout=300)
   self.ctx.cache_set('employee_names',[f'{p[0]} {p[1]}' for p in PEOPLE])

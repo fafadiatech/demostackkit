@@ -39,12 +39,20 @@ for dept,designations in p['departments'].items():
   if not frappe.db.exists('Designation',title): frappe.get_doc({{'doctype':'Designation','designation_name':title}}).insert(ignore_permissions=True)
 # Employment Type is optional in HRMS. Avoid creating it here: it is not
 # part of ERPNext core and may be absent when HRMS is not installed.
-frappe.db.commit(); created=skipped=0; ids=[]; errors=[]
+frappe.db.commit()
+
+def resolve_department(bare):
+ scoped=bare+' - '+abbr
+ if frappe.db.exists('Department',scoped): return scoped
+ if frappe.db.exists('Department',bare): return bare
+ raise ValueError('Department not found: '+bare+' (company '+company+')')
+
+created=skipped=errors=0; ids=[]
 for first,last,gender,designation,dept,dob,joining in p['people']:
  name=frappe.db.get_value('Employee',{{'employee_name':first+' '+last,'company':company}},'name')
  if name: skipped+=1; ids.append(name); continue
  try:
-  doc=frappe.get_doc({{'doctype':'Employee','first_name':first,'last_name':last,'company':company,'gender':gender,'date_of_birth':dob,'date_of_joining':joining,'designation':designation,'department':dept+' - '+abbr,'status':'Active','prefered_contact_email':(first+'.'+last+'@foodprocessing.demo').lower()}})
+  doc=frappe.get_doc({{'doctype':'Employee','first_name':first,'last_name':last,'company':company,'gender':gender,'date_of_birth':dob,'date_of_joining':joining,'designation':designation,'department':resolve_department(dept),'status':'Active','prefered_contact_email':(first+'.'+last+'@foodprocessing.demo').lower()}})
   doc.insert(ignore_permissions=True); created+=1; ids.append(doc.name)
  except Exception as ex: print(f'WARN Employee {{first}} {{last}}: {{ex}}')
 frappe.db.commit(); print(f'HRMS Employees: created={{created}}, existing={{skipped}}, total={{len(ids)}}')

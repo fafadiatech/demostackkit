@@ -35,6 +35,11 @@ for uom in json.loads('''{uoms}'''):
     if not frappe.db.exists('UOM', uom):
         frappe.get_doc({{'doctype': 'UOM', 'uom_name': uom}}).insert(ignore_permissions=True)
 
+# ERPNext v16 blocks batch-enabled Items unless this Stock Settings
+# feature flag is enabled. Food processing requires batch traceability.
+frappe.db.set_single_value('Stock Settings', 'enable_serial_and_batch_no_for_item', 1)
+frappe.db.commit()
+
 items = json.loads('''{payload}''')
 created = skipped = 0
 for row in items:

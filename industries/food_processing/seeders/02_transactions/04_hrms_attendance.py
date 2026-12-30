@@ -20,21 +20,21 @@ p=json.loads('''{payload}''')
 if not frappe.db.exists('DocType','Attendance'):
  print('HRMS Attendance unavailable; skipped'); raise SystemExit(0)
 for name,st,en in [('General Shift','09:00:00','18:00:00'),('Morning Production Shift','06:00:00','14:00:00'),('Evening Production Shift','14:00:00','22:00:00'),('Night Production Shift','22:00:00','06:00:00')]:
- if not frappe.db.exists('Shift Type',name): frappe.get_doc({'doctype':'Shift Type','name':name,'start_time':st,'end_time':en,'enable_auto_attendance':0}).insert(ignore_permissions=True)
+ if not frappe.db.exists('Shift Type',name): frappe.get_doc({{'doctype':'Shift Type','name':name,'start_time':st,'end_time':en,'enable_auto_attendance':0}}).insert(ignore_permissions=True)
 frappe.db.commit()
-emps=frappe.get_all('Employee',filters={'company':p['company'],'status':'Active'},fields=['name','department','designation','date_of_joining'])
+emps=frappe.get_all('Employee',filters={{'company':p['company'],'status':'Active'}},fields=['name','department','designation','date_of_joining'])
 if not emps: raise SystemExit('No active employees for attendance')
 start=date.fromisoformat(p['start']); end=date.fromisoformat(p['end']); days=(end-start).days
 made=exists=0
 for i in range(p['volume']):
  emp=emps[i%len(emps)]; day=start+timedelta(days=(i*7//len(emps))%max(days,1))
  if day.weekday()==6: continue
- if frappe.db.exists('Attendance',{'employee':emp.name,'attendance_date':day}): exists+=1; continue
+ if frappe.db.exists('Attendance',{{'employee':emp.name,'attendance_date':day}}): exists+=1; continue
  status='Present' if i%19 else ('Work From Home' if i%38==0 else 'Absent')
  try:
-  d=frappe.get_doc({'doctype':'Attendance','employee':emp.name,'employee_name':frappe.db.get_value('Employee',emp.name,'employee_name'),'company':p['company'],'attendance_date':day,'status':status,'shift':'Morning Production Shift' if emp.department and 'Production' in emp.department else 'General Shift'})
+  d=frappe.get_doc({{'doctype':'Attendance','employee':emp.name,'employee_name':frappe.db.get_value('Employee',emp.name,'employee_name'),'company':p['company'],'attendance_date':day,'status':status,'shift':'Morning Production Shift' if emp.department and 'Production' in emp.department else 'General Shift'}})
   d.insert(ignore_permissions=True); d.submit(); made+=1
- except Exception as ex: print(f'WARN attendance {{emp.name}} {{day}}: {{ex}}')
-frappe.db.commit(); print(f'Attendance: submitted={{made}}, existing={{exists}}')
+ except Exception as ex: print(f'WARN attendance {{{emp.name}}} {{{day}}}: {{{ex}}}')
+frappe.db.commit(); print(f'Attendance: submitted={{{made}}}, existing={{{exists}}}')
 """
   self._exec(script,timeout=600)

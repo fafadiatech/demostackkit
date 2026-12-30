@@ -84,7 +84,7 @@ def test_item_seeder_generates_valid_python_with_uom_and_item_dicts(
         "item_code,item_name,item_group,stock_uom,description,is_stock_item,"
         "is_sales_item,is_purchase_item,has_batch_no,has_expiry_date,"
         "valuation_rate,selling_rate\n"
-        "TEST-ITEM,Test Item,Ingredients & Additives,Kg,Test,1,1,1,0,0,10,12\n",
+        "TEST-ITEM,Test Item,Ingredients & Additives,Kg,Test,1,1,1,1,1,10,12\n",
         encoding="utf-8",
     )
     ctx = SimpleNamespace(
@@ -105,7 +105,8 @@ def test_item_seeder_generates_valid_python_with_uom_and_item_dicts(
     script = captured[0]
     compile(script, "generated_items.py", "exec")
     assert "frappe.get_doc({'doctype':'UOM','uom_name':uom})" in script
-    assert "frappe.get_doc({'doctype':'Item'" in script
+    assert "frappe.get_doc({'doctype': 'Item'" in script
+    assert "'shelf_life_in_days': int(row.get('shelf_life_in_days') or (365 if int(row.get('has_expiry_date', 0)) else 0))" in script
 
 
 @pytest.mark.unit

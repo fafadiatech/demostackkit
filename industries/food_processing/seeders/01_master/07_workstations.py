@@ -8,12 +8,12 @@ class WorkstationSeeder(BaseMasterSeeder):
  priority=62
  def run(self):
   payload=json.dumps(WORKSTATIONS)
-  script=f\"\"\"
+  script=f"""
 import json
 for name,desc,rate in json.loads('''{payload}'''):
  if frappe.db.exists('Workstation',name): continue
  frappe.get_doc({'doctype':'Workstation','workstation_name':name,'description':desc,'hour_rate_labour':rate*.3,'hour_rate_electricity':rate*.4,'hour_rate_consumable':rate*.15,'hour_rate_rent':rate*.15}).insert(ignore_permissions=True)
 frappe.db.commit()
-\"\"\"
+"""
   self._exec(script,timeout=120)
   self.ctx.cache_set('workstation_names',[r[0] for r in WORKSTATIONS])

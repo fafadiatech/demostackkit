@@ -8,10 +8,10 @@ class RoutingSeeder(BaseMasterSeeder):
  priority=66
  def run(self):
   payload=json.dumps(ROUTINGS)
-  script=f\"\"\"
+  script=f"""
 import json
 for name,rows in json.loads('''{payload}''').items():
  if not frappe.db.exists('Routing',name): frappe.get_doc({'doctype':'Routing','routing_name':name,'operations':[{'operation':r[0],'workstation':r[1],'time_in_mins':r[2]} for r in rows]}).insert(ignore_permissions=True)
 frappe.db.commit()
-\"\"\"
+"""
   self._exec(script,timeout=120); self.ctx.cache_set('routing_names',list(ROUTINGS))

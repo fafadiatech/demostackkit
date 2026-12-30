@@ -8,7 +8,7 @@ class BOMSeeder(BaseMasterSeeder):
  priority=68
  def run(self):
   payload=json.dumps(BOMS); company=self.ctx.industry_config.company.name
-  script=f\"\"\"
+  script=f"""
 import json
 for r in json.loads('''{payload}'''):
  if frappe.db.count('BOM',{'item':r['item'],'docstatus':1}): continue
@@ -16,5 +16,5 @@ for r in json.loads('''{payload}'''):
  doc.insert(ignore_permissions=True); doc.submit()
 frappe.db.commit()
 print('Food BOMs: 3 recipe BOMs created or already present')
-\"\"\"
+"""
   self._exec(script,timeout=300)

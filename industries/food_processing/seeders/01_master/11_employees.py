@@ -47,15 +47,25 @@ def resolve_department(bare):
  if frappe.db.exists('Department',bare): return bare
  raise ValueError('Department not found: '+bare+' (company '+company+')')
 
-created=skipped=errors=0; ids=[]
+created=skipped=0; errors=[]; ids=[]
 for first,last,gender,designation,dept,dob,joining in p['people']:
- name=frappe.db.get_value('Employee',{{'employee_name':first+' '+last,'company':company}},'name')
- if name: skipped+=1; ids.append(name); continue
+ full_name=first+' '+last
+ name=frappe.db.get_value('Employee',{{'employee_name':full_name,'company':company}},'name')
+ if name:
+  skipped+=1; ids.append(name); continue
  try:
   doc=frappe.get_doc({{'doctype':'Employee','first_name':first,'last_name':last,'company':company,'gender':gender,'date_of_birth':dob,'date_of_joining':joining,'designation':designation,'department':resolve_department(dept),'status':'Active','prefered_contact_email':(first+'.'+last+'@foodprocessing.demo').lower()}})
   doc.insert(ignore_permissions=True); created+=1; ids.append(doc.name)
- except Exception as ex: print(f'WARN Employee {{first}} {{last}}: {{ex}}')
-frappe.db.commit(); print(f'HRMS Employees: created={{created}}, existing={{skipped}}, total={{len(ids)}}')
+ except Exception as ex:
+  message=f'ERROR Employee {{full_name}}: {{ex}}'
+  print(message); errors.append(message)
+frappe.db.commit()
+print(f'HRMS Employees: created={{created}}, existing={{skipped}}, errors={{len(errors)}}, total={{len(ids)}}')
+print('EMPLOYEE_IDS='+json.dumps(ids))
+if errors:
+ raise SystemExit('Employee seeding failed. First errors: '+' | '.join(errors[:5]))
+if not ids:
+ raise SystemExit('Employee seeding produced zero employees for company '+company)
 """
   self._exec(script,timeout=300)
   self.ctx.cache_set('employee_names',[f'{p[0]} {p[1]}' for p in PEOPLE])

@@ -162,4 +162,6 @@ for dt, reason in skipped: print("SKIPPED " + dt + ": " + reason)
 for dt, reason in failed: print("REVIEW  " + dt + ": " + str(reason))
 frappe.db.commit()
 """
-        self._exec(script, timeout=900)
+        report = self._exec(script, timeout=900)
+        if report.strip():
+            print(report.strip())

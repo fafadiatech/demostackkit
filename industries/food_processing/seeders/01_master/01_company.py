@@ -13,14 +13,14 @@ class CompanySeeder(BaseMasterSeeder):
         script = f"""
 for wh_type in ["Transit", "Finished Goods", "Work In Progress", "Stores"]:
     if not frappe.db.exists("Warehouse Type", wh_type):
-        frappe.get_doc({
+        frappe.get_doc({{
             "doctype": "Warehouse Type",
             "name": wh_type,
             "warehouse_type": wh_type,
-        }).insert(ignore_permissions=True)
+        }}).insert(ignore_permissions=True)
 
 if not frappe.db.exists("Company", "{company.name}"):
-    frappe.get_doc({
+    frappe.get_doc({{
         "doctype": "Company",
         "company_name": "{company.name}",
         "abbr": "{company.abbr}",

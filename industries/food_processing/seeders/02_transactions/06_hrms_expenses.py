@@ -12,7 +12,7 @@ class HRMSExpenseSeeder(BaseTransactionSeeder):
  def run(self):
   cfg=self.ctx.industry_config; company=self.ctx.cache_get('company_name',cfg.company.name); start=parse_relative_date(cfg.seed.date_range.start)
   payload=json.dumps({'company':company,'start':start.isoformat(),'volume':self.volume})
-  script=f\"\"\"
+  script=f"""
 import json
 from datetime import date,timedelta
 p=json.loads('''{payload}''')
@@ -32,5 +32,5 @@ for i in range(p['volume']):
   claim.insert(ignore_permissions=True); claim.submit(); created_claim+=1
  except Exception as ex: print(f'WARN expense claim {{emp.name}}: {{ex}}')
 frappe.db.commit(); print(f'Employee Advances={{created_adv}}, Expense Claims={{created_claim}}')
-\"\"\"
+"""
   self._exec(script,timeout=600)

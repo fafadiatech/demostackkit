@@ -12,7 +12,7 @@ class HRMSDevelopmentSeeder(BaseTransactionSeeder):
  def run(self):
   cfg=self.ctx.industry_config; company=self.ctx.cache_get('company_name',cfg.company.name); start=parse_relative_date(cfg.seed.date_range.start)
   payload=json.dumps({'company':company,'start':start.isoformat(),'volume':self.volume})
-  script=f\"\"\"
+  script=f"""
 import json
 from datetime import date,timedelta
 p=json.loads('''{payload}''')
@@ -36,5 +36,5 @@ for title,department in [('Food Safety Officer','Quality & Food Safety'),('Produ
   try: frappe.get_doc({'doctype':'Job Opening','job_title':title,'designation':title,'status':'Open','company':p['company'],'description':'Demo recruitment pipeline for FreshHarvest Foods.'}).insert(ignore_permissions=True)
   except Exception as ex: print(f'WARN Job Opening {{title}}: {{ex}}')
 frappe.db.commit(); print(f'Training Events created={{created}}; job openings processed')
-\"\"\"
+"""
   self._exec(script,timeout=600)

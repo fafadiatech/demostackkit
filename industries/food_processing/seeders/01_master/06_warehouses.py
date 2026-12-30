@@ -9,11 +9,11 @@ class WarehouseSeeder(BaseMasterSeeder):
   company=self.ctx.cache_get('company_name',self.ctx.industry_config.company.name); abbr=self.ctx.cache_get('company_abbr',self.ctx.industry_config.company.abbr)
   rows=[('Raw Material Store',f'All Warehouses - {abbr}'),('Packaging Store',f'All Warehouses - {abbr}'),('Work In Progress',f'All Warehouses - {abbr}'),('Finished Goods Store',f'All Warehouses - {abbr}'),('Quality Hold',f'All Warehouses - {abbr}'),('Cold Dispatch Area',f'All Warehouses - {abbr}')]
   payload=json.dumps(rows)
-  script=f\"\"\"
+  script=f"""
 import json
 for name,parent in json.loads('''{payload}'''):
  full=name+' - {abbr}'
  if not frappe.db.exists('Warehouse',full): frappe.get_doc({'doctype':'Warehouse','warehouse_name':name,'parent_warehouse':parent,'company':'{company}'}).insert(ignore_permissions=True)
 frappe.db.commit()
-\"\"\"
+"""
   self._exec(script)

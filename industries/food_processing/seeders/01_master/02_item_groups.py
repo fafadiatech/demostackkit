@@ -8,11 +8,11 @@ class ItemGroupSeeder(BaseMasterSeeder):
  priority=20
  def run(self):
   payload=json.dumps(GROUPS)
-  script=f\"\"\"
+  script=f"""
 import json
 if not frappe.db.exists('Item Group','All Item Groups'): frappe.get_doc({'doctype':'Item Group','item_group_name':'All Item Groups','is_group':1}).insert(ignore_permissions=True)
 for name,parent in json.loads('''{payload}'''):
  if not frappe.db.exists('Item Group',name): frappe.get_doc({'doctype':'Item Group','item_group_name':name,'parent_item_group':parent}).insert(ignore_permissions=True)
 frappe.db.commit()
-\"\"\"
+"""
   self._exec(script)

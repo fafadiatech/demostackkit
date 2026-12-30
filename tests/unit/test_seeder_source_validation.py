@@ -258,6 +258,7 @@ def test_employee_user_seeder_uses_valid_reserved_email_domain() -> None:
         ROOT / "demostackkit" / "seeders" / "01_master" / "84_employee_users.py"
     ).read_text(encoding="utf-8")
 
-    assert '"domain": f"{self.ctx.industry_slug}.example.com"' in source
+    assert '"domain": f"{self.ctx.industry_slug.replace(\'_\', \'-\')}.example.com"' in source
+    assert '"domain": f"{self.ctx.industry_slug}.example.com"' not in source
     assert '"domain": f"{self.ctx.industry_slug}.demo"' not in source
     assert "candidate = local + '@' + payload['domain']" in source
